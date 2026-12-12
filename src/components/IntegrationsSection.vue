@@ -65,12 +65,6 @@ const statusLabel = computed(() => ({
           <p class="mt-2.5 text-sm leading-relaxed text-slate-400">{{ item.description }}</p>
         </article>
       </div>
-
-      <p v-reveal class="mt-8 text-center text-sm text-slate-500">
-        <a href="https://github.com/vAIx-Studio/get-vAIx-Studio" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-vaix-cyan transition-colors hover:text-white">
-          {{ t('integrations.seeAll') }} <Icon icon="ri-arrow-right-line" />
-        </a>
-      </p>
     </div>
   </section>
 </template>
