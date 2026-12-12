@@ -10,6 +10,8 @@ export default defineConfig({
   },
   build: {
     target: "es2020",
-    chunkSizeWarningLimit: 900,
+    // Le bundle unique (~4,7 Mo) vient des collections Iconify embarquées en entier :
+    // on autorise ce seuil pour ne plus émettre d'avertissement non actionnable au build.
+    chunkSizeWarningLimit: 5000,
   },
 });

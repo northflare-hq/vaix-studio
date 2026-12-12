@@ -1,7 +1,23 @@
 import { ref } from 'vue';
+import { locale } from './useLocale';
+import { messages } from '../i18n/messages';
 
 /** Endpoint backend de réception des demandes d'accès à la bêta privée. */
 const BETA_REQUEST_ENDPOINT = 'https://vaixsync--vaix-studio--8q5px2rwfztn.code.run/v1/beta/request';
+
+/**
+ * Traduit une clé i18n dans la langue active au moment de l'appel,
+ * avec interpolation optionnelle des paramètres `{nom}`.
+ */
+function tr(key: string, params?: Record<string, string | number>): string {
+  let text = messages[locale.value][key] ?? messages.fr[key] ?? key;
+  if (params) {
+    for (const [name, value] of Object.entries(params)) {
+      text = text.replace(`{${name}}`, String(value));
+    }
+  }
+  return text;
+}
 
 /** États possibles de la soumission du formulaire bêta. */
 export type BetaSubmitStatus = 'idle' | 'loading' | 'success' | 'error';
@@ -70,7 +86,7 @@ export async function submitBetaRequest(payload: BetaRequestPayload): Promise<bo
   if (!isValidEmail(payload.email)) {
     submitState.value = {
       status: 'error',
-      errorMessage: "L'adresse e-mail saisie semble invalide.",
+      errorMessage: tr('modal.errorEmail'),
       successMessage: '',
     };
     return false;
@@ -89,7 +105,7 @@ export async function submitBetaRequest(payload: BetaRequestPayload): Promise<bo
     });
 
     if (!res.ok) {
-      let detail = `Le serveur a répondu avec une erreur (HTTP ${res.status}).`;
+      let detail = tr('modal.errorHttp', { status: res.status });
       try {
         const data = (await res.json()) as BetaRequestResponse;
         detail = data.error ?? data.message ?? detail;
@@ -100,7 +116,7 @@ export async function submitBetaRequest(payload: BetaRequestPayload): Promise<bo
       return false;
     }
 
-    let successMessage = "Demande enregistrée — vous recevrez votre clé d'activation par e-mail après validation.";
+    let successMessage = tr('modal.successMsg');
     try {
       const data = (await res.json()) as BetaRequestResponse;
       if (data.message) successMessage = data.message;
@@ -112,7 +128,7 @@ export async function submitBetaRequest(payload: BetaRequestPayload): Promise<bo
   } catch {
     submitState.value = {
       status: 'error',
-      errorMessage: 'Impossible de contacter le serveur. Vérifiez votre connexion puis réessayez.',
+      errorMessage: tr('modal.errorNetwork'),
       successMessage: '',
     };
     return false;

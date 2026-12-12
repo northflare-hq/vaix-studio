@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    /* Progression du scroll (0 → 1), pilotée par App.vue : teinte du halo de bas de page */
+    --glow-p: 0;
+  }
   html {
     scroll-behavior: smooth;
     overflow-x: hidden;
@@ -16,6 +20,10 @@
   #app {
     overflow-x: clip;
     max-width: 100vw;
+  }
+  /* Décale les ancres de section sous le header fixe (72 px) */
+  section[id] {
+    scroll-margin-top: 72px;
   }
   img {
     max-width: 100%;
@@ -96,6 +104,20 @@
   mask-image: radial-gradient(ellipse 90% 70% at 50% 0%, black 40%, transparent 100%);
 }
 
+/* ---- Halo circulaire fixe en bas d'écran, teinte pilotée par le scroll (--glow-p : 0 → 1) ----
+   Appliqué en BACKGROUND du conteneur racine (background-attachment: fixed) et non via un élément
+   dédié : aucune boîte DOM en `position: fixed` → aucun chevauchement fixed/main signalé par l'inspecteur,
+   et le halo reste strictement sous le contenu (peint sous les enfants de l'élément racine).
+   p=0 : cyan/violet (haut de page) → p=1 : hue +150deg → rose/orange (bas de page).
+   La teinte est calculée directement en `hsla(calc(...))` : plus besoin de `filter: hue-rotate`. */
+.scroll-glow-bg {
+  background-image:
+    radial-gradient(circle 58vmin at 50% 118%, hsla(calc(187 + var(--glow-p) * 150), 100%, 72%, calc(0.16 + var(--glow-p) * 0.04)), transparent 62%),
+    radial-gradient(circle 34vmin at 50% 124%, hsla(calc(262 + var(--glow-p) * 150), 83%, 58%, calc(0.192 + var(--glow-p) * 0.048)), transparent 70%);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+}
+
 @keyframes float-slow {
   0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
   50% { transform: translate3d(30px, -24px, 0) scale(1.08); }
@@ -147,4 +169,39 @@
 ::-webkit-scrollbar-thumb {
   background: linear-gradient(180deg, #538bf6, #7c3aed);
   border-radius: 8px;
+}
+
+/* ---- Scrollbar interne de la palette ⌘K (liste en flex-1 overflow-y-auto : le bloc garde sa hauteur fixe) ---- */
+#palette ul[role='listbox'] {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(83, 139, 246, 0.4) transparent;
+}
+#palette ul[role='listbox']::-webkit-scrollbar { width: 6px; }
+#palette ul[role='listbox']::-webkit-scrollbar-track { background: transparent; }
+#palette ul[role='listbox']::-webkit-scrollbar-thumb {
+  background: rgba(83, 139, 246, 0.4);
+  border-radius: 999px;
+}
+
+/* ---- Accessibilité : désactive toutes les animations si l'utilisateur préfère réduire les mouvements ---- */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .animate-float,
+  .animate-float-slow,
+  .animate-float-slower,
+  .animate-marquee,
+  .animate-pulse-ring,
+  .animate-pulse-glow,
+  .animate-spin-slow,
+  .animate-blink,
+  .hud-bar {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
 }
