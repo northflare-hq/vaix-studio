@@ -56,6 +56,11 @@ watch(open, (isOpen) => {
   document.body.style.overflow = isOpen ? 'hidden' : '';
 });
 
+/** Ferme le menu burger si l'on repasse en largeur desktop (évite un panneau ouvert sous xl). */
+watch(isMobile, (mobile) => {
+  if (!mobile) open.value = false;
+});
+
 onMounted(() => {
   mobileMq = window.matchMedia('(max-width: 1279px)');
   mobileMq.addEventListener('change', onMobileMq);
@@ -78,79 +83,58 @@ onUnmounted(() => {
     class="fixed inset-x-0 top-0 z-50 transition-all duration-500"
     :class="scrolled || open ? 'bg-ink-950/80 shadow-[inset_0_-1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-xl' : 'bg-transparent'"
   >
-    <nav class="container-vaix flex h-[72px] items-center justify-between">
+    <nav class="container-vaix flex h-[72px] items-center justify-between gap-3">
       <a href="#top" class="flex min-w-0 shrink-0 items-center gap-3" :aria-label="t('nav.backToTop')">
         <img :src="logoUrl" alt=">AIx STUDIO" class="h-6 w-auto max-w-[52vw] lg:h-7" />
       </a>
 
-      <!-- Navigation desktop : liens numérotés + scrollspy (v-spy) — rendu uniquement hors mobile (évite des boîtes 0x0 en < lg) -->
-      <div v-if="!isMobile" class="hidden min-w-0 flex-1 items-center justify-center gap-3 overflow-hidden xl:flex xl:gap-5">
-        <a
-          v-for="link in links"
-          :key="link.href"
-          :href="link.href"
-          v-spy="link.href"
-          class="group relative flex shrink-0 items-baseline gap-1 whitespace-nowrap text-[13px] font-medium text-slate-400 transition-colors hover:text-white"
-        >
-          <span class="font-mono text-[9px] font-semibold text-vaix-cyan/70 transition-colors group-[.spy-active]:text-vaix-cyan">{{ link.num }}</span>
-          <span class="relative">
-            {{ t(link.labelKey) }}
-            <span aria-hidden="true" class="absolute -bottom-1.5 left-0 h-[2px] w-full rounded-full bg-vaix-cyan opacity-0 transition-opacity duration-300 group-[.spy-active]:opacity-100"></span>
-          </span>
-        </a>
-      </div>
+      <!-- Desktop (≥ 1280 px) : liens numérotés + scrollspy (v-spy), switch de langue et CTA dans la barre. -->
+      <template v-if="!isMobile">
+        <div class="flex min-w-0 flex-1 items-center justify-center gap-4 overflow-hidden">
+          <a
+            v-for="link in links"
+            :key="link.href"
+            :href="link.href"
+            v-spy="link.href"
+            class="group relative flex shrink-0 items-baseline gap-1 whitespace-nowrap text-[13px] font-medium text-slate-400 transition-colors hover:text-white"
+          >
+            <span class="font-mono text-[9px] font-semibold text-vaix-cyan/70 transition-colors group-[.spy-active]:text-vaix-cyan">{{ link.num }}</span>
+            <span class="relative">
+              {{ t(link.labelKey) }}
+              <span aria-hidden="true" class="absolute -bottom-1.5 left-0 h-[2px] w-full rounded-full bg-vaix-cyan opacity-0 transition-opacity duration-300 group-[.spy-active]:opacity-100"></span>
+            </span>
+          </a>
+        </div>
 
-      <div v-if="!isMobile" class="hidden shrink-0 items-center gap-2.5 xl:flex">
-        <!-- Switch de langue FR / EN -->
-        <button
-          type="button"
-          class="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 py-2 font-mono text-xs font-bold text-slate-300 transition-colors hover:border-vaix-cyan/40 hover:text-white"
-          :aria-label="t('nav.langSwitch')"
-          :title="t('nav.langSwitch')"
-          @click="toggleLocale"
-        >
-          <Icon icon="ri-global-line" class="text-sm text-vaix-cyan" />
-          <span :class="locale === 'fr' ? 'text-vaix-cyan' : 'text-slate-500'">FR</span>
-          <span class="text-slate-600">/</span>
-          <span :class="locale === 'en' ? 'text-vaix-cyan' : 'text-slate-500'">EN</span>
-        </button>
-        <a
-          href="#telecharger"
-          class="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-vaix-cyan via-vaix-blue to-vaix-violet px-3 py-2 text-[13px] font-bold text-white shadow-glow transition-all duration-300 hover:scale-105 hover:shadow-glow-lg xl:px-4 xl:py-2.5"
-        >
-          <Icon icon="ri-download-2-line" class="text-base" />
-          {{ t('nav.downloadCta') }}
-        </a>
-      </div>
+        <div class="flex shrink-0 items-center gap-2.5">
+          <!-- Switch de langue FR / EN -->
+          <button
+            type="button"
+            class="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 py-2 font-mono text-xs font-bold text-slate-300 transition-colors hover:border-vaix-cyan/40 hover:text-white"
+            :aria-label="t('nav.langSwitch')"
+            :title="t('nav.langSwitch')"
+            @click="toggleLocale"
+          >
+            <Icon icon="ri-global-line" class="text-sm text-vaix-cyan" />
+            <span :class="locale === 'fr' ? 'text-vaix-cyan' : 'text-slate-500'">FR</span>
+            <span class="text-slate-600">/</span>
+            <span :class="locale === 'en' ? 'text-vaix-cyan' : 'text-slate-500'">EN</span>
+          </button>
+          <a
+            href="#telecharger"
+            class="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-vaix-cyan via-vaix-blue to-vaix-violet px-4 py-2.5 text-[13px] font-bold text-white shadow-glow transition-all duration-300 hover:scale-105 hover:shadow-glow-lg"
+          >
+            <Icon icon="ri-download-2-line" class="shrink-0 text-base" />
+            {{ t('nav.downloadCta') }}
+          </a>
+        </div>
+      </template>
 
-      <!-- CTA mobile dans le header : switch de langue + téléchargement, à côté du hamburger -->
-      <div v-if="isMobile" class="flex items-center gap-2.5 lg:hidden">
-        <button
-          type="button"
-          class="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 font-mono text-xs font-bold text-slate-300"
-          :aria-label="t('nav.langSwitch')"
-          @click="toggleLocale(); closeMenu()"
-        >
-          <Icon icon="ri-global-line" class="text-sm text-vaix-cyan" />
-          <span :class="locale === 'fr' ? 'text-vaix-cyan' : 'text-slate-500'">FR</span>
-          <span class="text-slate-600">/</span>
-          <span :class="locale === 'en' ? 'text-vaix-cyan' : 'text-slate-500'">EN</span>
-        </button>
-        <a
-          href="#telecharger"
-          class="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-vaix-cyan via-vaix-blue to-vaix-violet px-5 py-3 text-sm font-bold text-white shadow-glow"
-          @click="closeMenu"
-        >
-          <Icon icon="ri-download-2-line" class="text-base" />
-          {{ t('nav.downloadCta') }}
-        </a>
-      </div>
-
-      <!-- Bouton hamburger (mobile uniquement) -->
+      <!-- Mobile (< 1280 px) : seul le burger reste dans la barre ; la langue et le CTA « Télécharger » vivent dans le panneau. -->
       <button
-        v-if="isMobile"
+        v-else
         type="button"
-        class="flex h-10 w-10 items-center justify-center rounded-xl border border-white/10 text-xl text-white transition-colors hover:bg-white/5"
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 text-xl text-white transition-colors hover:bg-white/5"
         :aria-expanded="open"
         aria-controls="menu-mobile"
         :aria-label="open ? t('nav.closeMenu') : t('nav.openMenu')"
@@ -160,11 +144,11 @@ onUnmounted(() => {
       </button>
     </nav>
 
-    <!-- Panneau mobile -->
+    <!-- Panneau mobile : liens, switch de langue FR/EN et CTA « Télécharger » pleine largeur (aucun débordement possible). -->
     <div
-      v-if="open"
+      v-if="open && isMobile"
       id="menu-mobile"
-      class="max-h-[calc(100vh-72px)] overflow-y-auto border-t border-white/[0.06] bg-ink-950/95 px-6 py-4 backdrop-blur-xl xl:hidden"
+      class="max-h-[calc(100vh-72px)] w-full overflow-y-auto border-t border-white/[0.06] bg-ink-950/95 px-6 py-4 backdrop-blur-xl"
     >
       <a
         v-for="link in links"
@@ -176,13 +160,28 @@ onUnmounted(() => {
         <span class="font-mono text-[10px] font-semibold text-vaix-cyan/70">{{ link.num }}</span>
         {{ t(link.labelKey) }}
       </a>
+      <div class="mt-4 flex items-center border-t border-white/[0.06] pt-4">
+        <!-- Switch de langue FR / EN, pleine largeur dans le menu burger -->
+        <button
+          type="button"
+          class="flex w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 font-mono text-xs font-bold text-slate-300 transition-colors hover:border-vaix-cyan/40 hover:text-white"
+          :aria-label="t('nav.langSwitch')"
+          :title="t('nav.langSwitch')"
+          @click="toggleLocale"
+        >
+          <Icon icon="ri-global-line" class="shrink-0 text-sm text-vaix-cyan" />
+          <span :class="locale === 'fr' ? 'text-vaix-cyan' : 'text-slate-500'">FR</span>
+          <span class="text-slate-600">/</span>
+          <span :class="locale === 'en' ? 'text-vaix-cyan' : 'text-slate-500'">EN</span>
+        </button>
+      </div>
       <a
         href="#telecharger"
-        class="mt-3 flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-vaix-cyan via-vaix-blue to-vaix-violet px-5 py-3 text-sm font-bold text-white shadow-glow"
+        class="mt-3 flex w-full min-w-0 max-w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-vaix-cyan via-vaix-blue to-vaix-violet px-5 py-3 text-sm font-bold text-white shadow-glow"
         @click="closeMenu"
       >
-        <Icon icon="ri-download-2-line" class="text-base" />
-        {{ t('nav.downloadCta') }}
+        <Icon icon="ri-download-2-line" class="shrink-0 text-base" />
+        <span class="truncate">{{ t('nav.downloadCta') }}</span>
       </a>
     </div>
   </header>
