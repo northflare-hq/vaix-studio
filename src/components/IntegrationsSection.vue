@@ -1,6 +1,12 @@
 <script setup lang="ts">
-import { integrations, type Integration } from '../data/site';
+import { computed } from 'vue';
+import { useSite } from '../composables/useSite';
+import { useI18n } from '../composables/useLocale';
+import type { Integration } from '../data/site';
 import Icon from './Icon.vue';
+
+const site = useSite();
+const { t } = useI18n();
 
 /** Classes du badge de statut selon l'état de l'intégration. */
 const statusStyles: Record<Integration['status'], string> = {
@@ -8,31 +14,30 @@ const statusStyles: Record<Integration['status'], string> = {
   soon: 'border-white/10 bg-white/5 text-slate-400',
 };
 
-/** Libellé affiché dans le badge de statut. */
-const statusLabel: Record<Integration['status'], string> = {
-  active: 'Actif',
-  soon: 'Bientôt',
-};
+/** Libellé traduit du statut (computed : réévalué au changement de langue). */
+const statusLabel = computed(() => ({
+  active: t('integrations.statusActive'),
+  soon: t('integrations.statusSoon'),
+}));
 </script>
 
 <template>
-  <section id="integrations" class="relative overflow-hidden py-20 sm:py-28">
+  <section id="integrations" class="relative overflow-hidden py-16 sm:py-24">
     <div class="animate-float-slow absolute right-[-8%] top-10 h-[280px] w-[280px] rounded-full bg-vaix-blue/15 blur-[110px] sm:h-[360px] sm:w-[360px] sm:blur-[130px]"></div>
     <div class="container-vaix relative">
       <div class="mx-auto max-w-2xl text-center">
-        <p v-reveal class="badge mb-5">Intégrations</p>
+        <p v-reveal class="badge mb-5"><span class="font-mono text-vaix-cyan">05</span> {{ t('integrations.badge') }}</p>
         <h2 v-reveal="80" class="section-title">
-          Connectez <span class="text-gradient-ai">&gt;AIx STUDIO</span><br class="hidden sm:block" /> à votre écosystème
+          {{ t('integrations.titleA') }} <span class="text-gradient-ai">{{ t('integrations.titleB') }}</span><br class="hidden sm:block" /> {{ t('integrations.titleC') }}
         </h2>
         <p v-reveal="160" class="mt-5 text-base text-slate-400 sm:text-lg">
-          Branchez vos outils en un clic : issues, pull requests et tableaux alimentent directement
-          le contexte de vos agents, sans quitter l'IDE.
+          {{ t('integrations.subtitle') }}
         </p>
       </div>
 
       <div class="mt-12 grid grid-cols-1 gap-5 sm:mt-16 md:grid-cols-3 sm:gap-6">
         <article
-          v-for="(item, i) in integrations"
+          v-for="(item, i) in site.integrations"
           :key="item.name"
           v-reveal="i * 90"
           class="group relative overflow-hidden rounded-2xl border p-6 backdrop-blur-sm transition-all duration-500 hover:-translate-y-1.5 hover:border-vaix-blue/40 hover:shadow-glow"
@@ -60,6 +65,12 @@ const statusLabel: Record<Integration['status'], string> = {
           <p class="mt-2.5 text-sm leading-relaxed text-slate-400">{{ item.description }}</p>
         </article>
       </div>
+
+      <p v-reveal class="mt-8 text-center text-sm text-slate-500">
+        <a href="https://github.com/vAIx-Studio/get-vAIx-Studio" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-vaix-cyan transition-colors hover:text-white">
+          {{ t('integrations.seeAll') }} <Icon icon="ri-arrow-right-line" />
+        </a>
+      </p>
     </div>
   </section>
 </template>

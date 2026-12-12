@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import Icon from './Icon.vue';
 import { useBetaModal } from '../composables/useBetaModal';
+import { useI18n } from '../composables/useLocale';
 
 /**
  * BetaModal — modale d'inscription à la bêta privée (mode Équipe).
@@ -12,6 +13,7 @@ import { useBetaModal } from '../composables/useBetaModal';
  */
 
 const { isOpen, closeBetaModal, submitState, submitBetaRequest, resetBetaSubmitState } = useBetaModal();
+const { t } = useI18n();
 
 const email = ref('');
 const name = ref('');
@@ -26,10 +28,10 @@ const sending = computed(() => submitState.value.status === 'loading');
 const submitted = computed(() => submitState.value.status === 'success');
 
 const teamSizes = [
-  { value: '2', label: '2 développeurs' },
-  { value: '2-5', label: '2 à 5 développeurs' },
-  { value: '6-15', label: '6 à 15 développeurs' },
-  { value: '15+', label: 'Plus de 15 développeurs' },
+  { value: '2', key: 'modal.team2' },
+  { value: '2-5', key: 'modal.team2_5' },
+  { value: '6-15', key: 'modal.team6_15' },
+  { value: '15+', key: 'modal.team15plus' },
 ];
 
 const osOptions = ['macOS', 'Windows', 'macOS + Windows'];
@@ -85,7 +87,7 @@ async function onSubmit(): Promise<void> {
             <button
               type="button"
               class="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 text-lg text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
-              aria-label="Fermer la fenêtre"
+              :aria-label="t('modal.closeLabel')"
               @click="closeBetaModal()"
             >
               <Icon icon="ri-close-line" />
@@ -94,13 +96,12 @@ async function onSubmit(): Promise<void> {
             <!-- En-tête -->
             <div class="mb-5 flex items-center gap-3 pr-10">
               <h2 id="beta-modal-title" class="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">
-                Rejoindre la <span class="text-gradient-x">Bêta Privée</span>
+                {{ t('modal.titleA') }} <span class="text-gradient-x">{{ t('modal.titleB') }}</span>
               </h2>
-              <span class="badge border-vaix-pink/40 bg-vaix-pink/15 !px-3 !py-1 !text-vaix-orange">Beta</span>
+              <span class="badge border-vaix-pink/40 bg-vaix-pink/15 !px-3 !py-1 !text-vaix-orange">{{ t('modal.beta') }}</span>
             </div>
             <p class="mb-6 text-sm leading-relaxed text-slate-400">
-              Demandez votre clé d'activation personnelle pour débloquer le Cockpit, le Team Workspace,
-              les Artefacts Projet et la Gouvernance sur 2 postes.
+              {{ t('modal.intro') }}
             </p>
 
             <!-- Formulaire -->
@@ -117,40 +118,40 @@ async function onSubmit(): Promise<void> {
               />
 
               <label class="block">
-                <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">Adresse e-mail *</span>
-                <input v-model="email" type="email" required placeholder="dev@mon-equipe.com" class="input-vaix" />
+                <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('modal.email') }}</span>
+                <input v-model="email" type="email" required :placeholder="t('modal.emailPh')" class="input-vaix" />
               </label>
 
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label class="block">
-                  <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">Nom / Pseudo</span>
-                  <input v-model="name" type="text" placeholder="Ex: Alex" class="input-vaix" />
+                  <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('modal.name') }}</span>
+                  <input v-model="name" type="text" :placeholder="t('modal.namePh')" class="input-vaix" />
                 </label>
                 <label class="block">
-                  <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">Taille d'équipe</span>
+                  <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('modal.teamSize') }}</span>
                   <select v-model="teamSize" class="input-vaix">
-                    <option v-for="t in teamSizes" :key="t.value" :value="t.value">{{ t.label }}</option>
+                    <option v-for="s in teamSizes" :key="s.value" :value="s.value">{{ t(s.key) }}</option>
                   </select>
                 </label>
               </div>
 
               <label class="block">
-                <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">OS principal</span>
+                <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('modal.os') }}</span>
                 <select v-model="os" class="input-vaix">
                   <option v-for="o in osOptions" :key="o" :value="o">
-                    {{ o === 'macOS + Windows' ? 'Mixte macOS & Windows' : o }}
+                    {{ o === 'macOS + Windows' ? t('modal.osMixed') : o }}
                   </option>
                 </select>
               </label>
 
               <label class="block">
-                <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">Contexte / projet (optionnel)</span>
-                <textarea v-model="message" rows="3" placeholder="Stack utilisée, cas d'usage..." class="input-vaix resize-y"></textarea>
+                <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('modal.context') }}</span>
+                <textarea v-model="message" rows="3" :placeholder="t('modal.contextPh')" class="input-vaix resize-y"></textarea>
               </label>
 
               <button type="submit" :disabled="sending" class="btn-primary mt-1 w-full justify-center !py-3 disabled:cursor-not-allowed disabled:opacity-60">
                 <Icon :icon="sending ? 'ri-loader-4-line' : 'hugeicons:test-tube-01'" :class="{ 'animate-spin': sending }" />
-                {{ sending ? 'Envoi en cours…' : "Demander mon accès Bêta" }}
+                {{ sending ? t('modal.sending') : t('modal.submit') }}
               </button>
 
               <!-- Message d'erreur (HTTP non-OK, réseau indisponible, e-mail invalide) -->
@@ -164,7 +165,7 @@ async function onSubmit(): Promise<void> {
               </p>
 
               <p class="text-center text-xs text-slate-500">
-                Un souci avec le formulaire ? Écrivez directement à
+                {{ t('modal.fallback') }}
                 <a
                   href="mailto:vaix.studio.app@gmail.com?subject=%5B%3EAIx%20STUDIO%5D%20Demande%20acc%C3%A8s%20B%C3%AAta"
                   class="text-vaix-cyan hover:underline"
@@ -177,13 +178,13 @@ async function onSubmit(): Promise<void> {
               <span class="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-400/10 text-3xl text-emerald-400">
                 <Icon icon="ri-checkbox-circle-line" />
               </span>
-              <h3 class="font-display text-lg font-bold text-white">Demande envoyée !</h3>
+              <h3 class="font-display text-lg font-bold text-white">{{ t('modal.successTitle') }}</h3>
               <p class="mt-2 max-w-sm text-sm leading-relaxed text-slate-400">
-                {{ submitState.successMessage }}{{ name ? ` Merci ${name}.` : '' }}
+                {{ submitState.successMessage }}{{ name ? t('modal.thanks').replace('{name}', name) : '' }}
               </p>
               <button type="button" class="btn-primary mt-6" @click="closeBetaModal()">
                 <Icon icon="ri-check-line" />
-                Fermer
+                {{ t('modal.close') }}
               </button>
             </div>
           </div>
@@ -194,7 +195,6 @@ async function onSubmit(): Promise<void> {
 </template>
 
 <style scoped>
-.modal-enter-active,
 .modal-leave-active {
   transition: opacity 0.3s ease;
 }

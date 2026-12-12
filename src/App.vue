@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { onMounted, ref } from "vue";
+import { onMounted, onUnmounted, ref } from "vue";
 import NavBar from "./components/NavBar.vue";
 import HeroSection from "./components/HeroSection.vue";
 import FeaturesSection from "./components/FeaturesSection.vue";
 import IntegrationsSection from "./components/IntegrationsSection.vue";
 import AgentsSection from "./components/AgentsSection.vue";
+import PaletteSection from "./components/PaletteSection.vue";
 import TeamsSection from "./components/TeamsSection.vue";
 import StackSection from "./components/StackSection.vue";
 import DownloadSection from "./components/DownloadSection.vue";
@@ -12,27 +13,56 @@ import FooterSection from "./components/FooterSection.vue";
 import BetaModal from "./components/BetaModal.vue";
 
 const visible = ref(false);
+let glowTicking = false;
+
+/**
+ * Met à jour la variable CSS `--glow-p` (0 → 1) sur <html> selon la progression du scroll,
+ * pour faire évoluer la teinte du halo circulaire fixe en bas d'écran. Throttlé via rAF.
+ */
+function onScrollGlow(): void {
+  if (glowTicking) return;
+  glowTicking = true;
+  requestAnimationFrame(() => {
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    document.documentElement.style.setProperty("--glow-p", p.toFixed(4));
+    glowTicking = false;
+  });
+}
+
 onMounted(() => {
   requestAnimationFrame(() => (visible.value = true));
+  onScrollGlow();
+  window.addEventListener("scroll", onScrollGlow, { passive: true });
+  window.addEventListener("resize", onScrollGlow, { passive: true });
+});
+
+onUnmounted(() => {
+  window.removeEventListener("scroll", onScrollGlow);
+  window.removeEventListener("resize", onScrollGlow);
 });
 </script>
 
 <template>
   <div
-    class="min-h-screen w-full max-w-[100vw] overflow-x-hidden bg-[#070b14] text-slate-200 antialiased selection:bg-cyan-400/30 transition-opacity duration-700"
+    class="scroll-glow-bg relative min-h-screen w-full max-w-[100vw] overflow-x-hidden bg-[#070b14] text-slate-200 antialiased selection:bg-cyan-400/30 transition-opacity duration-700"
     :class="visible ? 'opacity-100' : 'opacity-0'"
   >
-    <div class="pointer-events-none fixed inset-0 w-full max-w-[100vw] overflow-hidden bg-grid opacity-60"></div>
-    <div class="pointer-events-none fixed -top-40 left-1/2 h-[500px] w-[900px] max-w-[140vw] -translate-x-1/2 rounded-full bg-indigo-600/20 blur-[140px]"></div>
-
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 w-full max-w-[100vw] overflow-hidden bg-grid opacity-60"></div>
+    <div aria-hidden="true" class="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[900px] max-w-[140vw] -translate-x-1/2 rounded-full bg-indigo-600/20 blur-[140px]"></div>
+    <!-- Halo circulaire fixe en bas d'écran : appliqué en background du conteneur racine (.scroll-glow-bg,
+         background-attachment: fixed) → aucune boîte `fixed` orpheline, aucun chevauchement avec <main>.
+         Sa teinte évolue avec le scroll via --glow-p (0 → 1, piloté par onScrollGlow, voir style.css). -->
     <NavBar />
-    <main class="relative w-full max-w-full overflow-x-clip">
+    <!-- mt-[72px] : réserve la hauteur du header fixe (72 px) dans le flux pour éviter tout chevauchement fixed/main -->
+    <main class="relative mt-[72px] w-full max-w-full overflow-x-clip">
       <HeroSection />
       <FeaturesSection />
       <AgentsSection />
+      <PaletteSection />
+      <StackSection />
       <IntegrationsSection />
       <TeamsSection />
-      <StackSection />
       <DownloadSection />
     </main>
     <FooterSection />
