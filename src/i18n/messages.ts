@@ -91,7 +91,6 @@ export const messages: Record<Locale, Messages> = {
       "Branchez vos outils en un clic : issues, pull requests et tableaux alimentent directement le contexte de vos agents, sans quitter l'IDE.",
     'integrations.statusActive': 'Actif',
     'integrations.statusSoon': 'Bientôt',
-    'integrations.seeAll': 'Voir toutes les intégrations sur GitHub',
 
     'teams.badge': 'Équipes',
     'teams.beta': 'Beta',
@@ -237,7 +236,6 @@ export const messages: Record<Locale, Messages> = {
       'Plug in your tools in one click: issues, pull requests and boards feed your agents\u2019 context directly, without leaving the IDE.',
     'integrations.statusActive': 'Active',
     'integrations.statusSoon': 'Soon',
-    'integrations.seeAll': 'See all integrations on GitHub',
 
     'teams.badge': 'Teams',
     'teams.beta': 'Beta',
