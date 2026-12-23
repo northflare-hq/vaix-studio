@@ -60,4 +60,33 @@ const spyDirective = {
   },
 };
 
-createApp(App).directive('reveal', revealDirective).directive('spy', spyDirective).mount('#app');
+/**
+ * Directive spotlight : suit le curseur sur une carte `.spotlight-card`
+ * en mettant à jour les variables CSS `--mx` et `--my`.
+ */
+const spotlightHandlers = new WeakMap<HTMLElement, (e: PointerEvent) => void>();
+
+const spotlightDirective = {
+  mounted(el: HTMLElement) {
+    const handler = (e: PointerEvent) => {
+      const rect = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      el.style.setProperty('--my', `${e.clientY - rect.top}px`);
+    };
+    spotlightHandlers.set(el, handler);
+    el.addEventListener('pointermove', handler, { passive: true });
+  },
+  unmounted(el: HTMLElement) {
+    const handler = spotlightHandlers.get(el);
+    if (handler) {
+      el.removeEventListener('pointermove', handler);
+      spotlightHandlers.delete(el);
+    }
+  },
+};
+
+createApp(App)
+  .directive('reveal', revealDirective)
+  .directive('spy', spyDirective)
+  .directive('spotlight', spotlightDirective)
+  .mount('#app');

@@ -21,10 +21,13 @@ const { t } = useI18n();
         <div
           v-for="(s, i) in site.stack"
           :key="s.name"
-          v-reveal="(i % 3) * 90"
-          class="card flex items-center gap-4"
+          v-reveal="(i % 3) * 80"
+          v-spotlight
+          class="spotlight-card group flex items-center gap-4"
         >
-          <Icon :icon="s.icon" class="shrink-0 text-3xl text-vaix-cyan sm:text-4xl" />
+          <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-vaix-cyan/25 bg-vaix-cyan/10 text-2xl text-vaix-cyan transition-transform duration-300 group-hover:scale-110">
+            <Icon :icon="s.icon" />
+          </div>
           <div class="min-w-0">
             <p class="font-bold text-white">{{ s.name }}</p>
             <p class="text-sm text-slate-400">{{ s.detail }}</p>

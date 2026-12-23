@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [vue()],
   base: "./",
   server: {
-    port: 1430,
+    port: 1440,
     strictPort: true,
   },
   build: {

@@ -31,7 +31,15 @@ watch(
     } catch {
       /* ignore */
     }
-    if (typeof document !== 'undefined') document.documentElement.lang = value;
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = value;
+      const dict = messages[value];
+      if (dict['meta.title']) document.title = dict['meta.title'];
+      const metaDesc = document.querySelector('meta[name="description"]');
+      if (metaDesc && dict['meta.description']) {
+        metaDesc.setAttribute('content', dict['meta.description']);
+      }
+    }
   },
   { immediate: true },
 );
