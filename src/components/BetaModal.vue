@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import Icon from './Icon.vue';
-import { useBetaModal } from '../composables/useBetaModal';
+import { useBetaModal, setupFocusTrap } from '../composables/useBetaModal';
 import { useI18n } from '../composables/useLocale';
 
 /**
@@ -23,11 +23,16 @@ const message = ref('');
 /** Honeypot anti-bot : doit rester vide. */
 const website = ref('');
 /** True pendant l'envoi de la requête (désactive le bouton, anti double soumission). */
-const sending = computed(() => submitState.value.status === 'loading');
+const sending = computed(() => submitState.value.status === 'submitting');
 /** True quand le backend a confirmé la demande (affiche le panneau de confirmation). */
 const submitted = computed(() => submitState.value.status === 'success');
+/** Référence au conteneur de la modale pour le focus trap. */
+const modalContainer = ref<HTMLElement | null>(null);
+/** Référence pour nettoyer le focus trap. */
+let focusTrapCleanup: (() => void) | null = null;
 
 const teamSizes = [
+  { value: '1', key: 'modal.team1' },
   { value: '2', key: 'modal.team2' },
   { value: '2-5', key: 'modal.team2_5' },
   { value: '6-15', key: 'modal.team6_15' },
@@ -41,10 +46,21 @@ function onKeydown(e: KeyboardEvent): void {
   if (e.key === 'Escape') closeBetaModal();
 }
 
-watch(isOpen, (open) => {
+watch(isOpen, async (open) => {
   document.body.style.overflow = open ? 'hidden' : '';
   if (open) {
     resetBetaSubmitState();
+    await nextTick();
+    // Initialiser le focus trap une fois la modale montée dans le DOM
+    if (modalContainer.value) {
+      focusTrapCleanup = setupFocusTrap(modalContainer.value);
+    }
+  } else {
+    // Nettoyer le focus trap
+    if (focusTrapCleanup) {
+      focusTrapCleanup();
+      focusTrapCleanup = null;
+    }
   }
 });
 
@@ -62,10 +78,10 @@ async function onSubmit(): Promise<void> {
   if (website.value) return;
   await submitBetaRequest({
     email: email.value.trim(),
-    name: name.value.trim() || undefined,
-    teamSize: teamSize.value,
-    os: os.value,
-    message: message.value.trim() || undefined,
+    name: name.value.trim() || '',
+    teamSize: teamSize.value || '2-5',
+    os: os.value || 'macOS',
+    message: message.value.trim() || '',
   });
 }
 </script>
@@ -79,18 +95,19 @@ async function onSubmit(): Promise<void> {
         role="dialog"
         aria-modal="true"
         aria-labelledby="beta-modal-title"
+        aria-describedby="beta-modal-description"
         @click.self="closeBetaModal()"
       >
-        <div class="beta-frame w-full max-w-lg">
+        <div ref="modalContainer" class="beta-frame w-full max-w-lg">
           <div class="relative rounded-3xl bg-ink-900/95 p-6 backdrop-blur sm:p-8">
             <!-- Bouton croix -->
             <button
               type="button"
-              class="absolute right-4 top-4 flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 text-lg text-slate-400 transition-colors hover:bg-white/5 hover:text-white"
+              class="absolute right-4 top-4 rounded-full bg-ink-800/50 p-2 text-inkText-400 transition hover:bg-ink-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-vaix-cyan"
+              @click="closeBetaModal"
               :aria-label="t('modal.closeLabel')"
-              @click="closeBetaModal()"
             >
-              <Icon icon="ri-close-line" />
+              <Icon icon="ri:close-line" class="h-5 w-5" />
             </button>
 
             <!-- En-tête -->
@@ -100,7 +117,7 @@ async function onSubmit(): Promise<void> {
               </h2>
               <span class="badge border-vaix-pink/40 bg-vaix-pink/15 !px-3 !py-1 !text-vaix-orange">{{ t('modal.beta') }}</span>
             </div>
-            <p class="mb-6 text-sm leading-relaxed text-slate-400">
+            <p id="beta-modal-description" class="mb-6 text-sm leading-relaxed text-inkText-400">
               {{ t('modal.intro') }}
             </p>
 
@@ -118,17 +135,17 @@ async function onSubmit(): Promise<void> {
               />
 
               <label class="block">
-                <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('modal.email') }}</span>
-                <input v-model="email" type="email" required :placeholder="t('modal.emailPh')" class="input-vaix" />
+                <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-inkText-400">{{ t('modal.email') }}</span>
+                <input v-model="email" type="email" required autocomplete="email" :placeholder="t('modal.emailPh')" class="input-vaix" />
               </label>
 
               <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <label class="block">
-                  <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('modal.name') }}</span>
-                  <input v-model="name" type="text" :placeholder="t('modal.namePh')" class="input-vaix" />
+                  <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-inkText-400">{{ t('modal.name') }}</span>
+                  <input v-model="name" type="text" autocomplete="name" :placeholder="t('modal.namePh')" class="input-vaix" />
                 </label>
                 <label class="block">
-                  <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('modal.teamSize') }}</span>
+                  <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-inkText-400">{{ t('modal.teamSize') }}</span>
                   <select v-model="teamSize" class="input-vaix">
                     <option v-for="s in teamSizes" :key="s.value" :value="s.value">{{ t(s.key) }}</option>
                   </select>
@@ -136,7 +153,7 @@ async function onSubmit(): Promise<void> {
               </div>
 
               <label class="block">
-                <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('modal.os') }}</span>
+                <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-inkText-400">{{ t('modal.os') }}</span>
                 <select v-model="os" class="input-vaix">
                   <option v-for="o in osOptions" :key="o" :value="o">
                     {{ o === 'macOS + Windows' ? t('modal.osMixed') : o }}
@@ -145,7 +162,7 @@ async function onSubmit(): Promise<void> {
               </label>
 
               <label class="block">
-                <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">{{ t('modal.context') }}</span>
+                <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-inkText-400">{{ t('modal.context') }}</span>
                 <textarea v-model="message" rows="3" :placeholder="t('modal.contextPh')" class="input-vaix resize-y"></textarea>
               </label>
 
@@ -174,12 +191,12 @@ async function onSubmit(): Promise<void> {
             </form>
 
             <!-- Confirmation -->
-            <div v-else class="flex flex-col items-center py-6 text-center">
+            <div v-else role="status" aria-live="polite" class="flex flex-col items-center py-6 text-center">
               <span class="mb-4 flex h-14 w-14 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-400/10 text-3xl text-emerald-400">
                 <Icon icon="ri-checkbox-circle-line" />
               </span>
               <h3 class="font-display text-lg font-bold text-white">{{ t('modal.successTitle') }}</h3>
-              <p class="mt-2 max-w-sm text-sm leading-relaxed text-slate-400">
+              <p class="mt-2 max-w-sm text-sm leading-relaxed text-inkText-400">
                 {{ submitState.successMessage }}{{ name ? t('modal.thanks').replace('{name}', name) : '' }}
               </p>
               <button type="button" class="btn-primary mt-6" @click="closeBetaModal()">

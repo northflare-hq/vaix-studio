@@ -11,6 +11,13 @@ export default {
           800: "#141b2e",
           700: "#1c2540",
         },
+        inkText: {
+          // Couleurs de texte optimisées pour le contraste sur fond ink-950 (WCAG AA 4.5:1)
+          100: "#f8fafc", // Slate-50 - Texte principal (ratio > 14:1)
+          200: "#f1f5f9", // Slate-100 - Sous-titres (ratio > 12:1)
+          300: "#cbd5e1", // Slate-300 - Textes secondaires (ratio > 7:1)
+          400: "#94a3b8", // Slate-400 - Textes tertiaires (ratio > 4.5:1)
+        },
         vaix: {
           cyan: "#6EE7FF",
           blue: "#538BF6",

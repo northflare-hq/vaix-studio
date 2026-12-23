@@ -1,46 +1,18 @@
 import { ref } from 'vue';
-import { locale } from './useLocale';
-import { messages } from '../i18n/messages';
-
-/** Endpoint backend de réception des demandes d'accès à la bêta privée. */
-const BETA_REQUEST_ENDPOINT = 'https://vaixsync--vaix-studio--8q5px2rwfztn.code.run/v1/beta/request';
 
 /**
- * Traduit une clé i18n dans la langue active au moment de l'appel,
- * avec interpolation optionnelle des paramètres `{nom}`.
+ * Types et interfaces pour la gestion de la modale bêta.
  */
-function tr(key: string, params?: Record<string, string | number>): string {
-  let text = messages[locale.value][key] ?? messages.fr[key] ?? key;
-  if (params) {
-    for (const [name, value] of Object.entries(params)) {
-      text = text.replace(`{${name}}`, String(value));
-    }
-  }
-  return text;
-}
-
-/** États possibles de la soumission du formulaire bêta. */
-export type BetaSubmitStatus = 'idle' | 'loading' | 'success' | 'error';
-
-/** Corps JSON envoyé à l'endpoint /v1/beta/request. */
 export interface BetaRequestPayload {
   email: string;
-  name?: string;
-  teamSize?: string;
-  os?: string;
-  message?: string;
+  name: string;
+  teamSize: string;
+  os: string;
+  message: string;
 }
 
-/** Réponse JSON (optionnelle) renvoyée par l'endpoint bêta. */
-export interface BetaRequestResponse {
-  message?: string;
-  error?: string;
-  [key: string]: unknown;
-}
-
-/** État de soumission exposé aux composants (statut + messages lisibles). */
 export interface BetaSubmitState {
-  status: BetaSubmitStatus;
+  status: 'idle' | 'submitting' | 'success' | 'error';
   errorMessage: string;
   successMessage: string;
 }
@@ -55,91 +27,98 @@ const submitState = ref<BetaSubmitState>({
   successMessage: '',
 });
 
-/** Ouvre la modale d'inscription à la bêta. */
-export function openBetaModal(): void {
+/** Référence vers l'élément qui a déclenché l'ouverture de la modale (pour le focus retour). */
+let triggerElement: HTMLElement | null = null;
+
+/**
+ * Ouvre la modale d'inscription à la bêta.
+ * @param trigger Élément déclencheur optionnel pour le retour du focus à la fermeture.
+ */
+export function openBetaModal(trigger?: HTMLElement): void {
+  triggerElement = trigger || null;
   isOpen.value = true;
 }
 
-/** Ferme la modale d'inscription à la bêta. */
+/**
+ * Ferme la modale d'inscription à la bêta.
+ * Restaure le focus sur l'élément déclencheur si présent.
+ */
 export function closeBetaModal(): void {
   isOpen.value = false;
+  // Retour du focus à l'élément déclencheur
+  if (triggerElement) {
+    triggerElement.focus();
+    triggerElement = null;
+  }
 }
 
-/** Réinitialise l'état de soumission (appelé à l'ouverture de la modale). */
+/**
+ * Réinitialise l'état de soumission (appelé à l'ouverture de la modale).
+ */
 export function resetBetaSubmitState(): void {
   submitState.value = { status: 'idle', errorMessage: '', successMessage: '' };
 }
 
-/** Valide le format d'une adresse e-mail (regex simple, en complément de input type="email"). */
-export function isValidEmail(email: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim());
+/**
+ * Implémente un focus trap pour maintenir le focus à l'intérieur de la modale.
+ * Redirige le focus vers le premier ou dernier élément interactif selon la direction Tab/Shift+Tab.
+ * Gère également le focusin pour capturer tout focus sortant du conteneur.
+ * @param container Élément conteneur de la modale
+ * @returns Fonction de nettoyage pour retirer les écouteurs d'événements
+ */
+export function setupFocusTrap(container: HTMLElement): () => void {
+  const focusableElements = container.querySelectorAll(
+    'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+  );
+  const firstFocusable = focusableElements[0] as HTMLElement;
+  const lastFocusable = focusableElements[focusableElements.length - 1] as HTMLElement;
+
+  const handleKeydown = (e: KeyboardEvent): void => {
+    if (e.key !== 'Tab') return;
+
+    if (e.shiftKey) {
+      // Shift+Tab : si focus sur le premier élément, aller au dernier
+      if (document.activeElement === firstFocusable) {
+        e.preventDefault();
+        lastFocusable?.focus();
+      }
+    } else {
+      // Tab : si focus sur le dernier élément, aller au premier
+      if (document.activeElement === lastFocusable) {
+        e.preventDefault();
+        firstFocusable?.focus();
+      }
+    }
+  };
+
+  const handleFocusIn = (e: FocusEvent): void => {
+    // Si le focus est en dehors du conteneur, le ramener au premier élément
+    if (!container.contains(e.target as Node)) {
+      firstFocusable?.focus();
+    }
+  };
+
+  container.addEventListener('keydown', handleKeydown);
+  container.addEventListener('focusin', handleFocusIn);
+
+  // Rediriger le focus vers le premier élément interactif (ex: champ email ou bouton fermer)
+  firstFocusable?.focus();
+
+  // Retourner une fonction pour nettoyer les écouteurs
+  return () => {
+    container.removeEventListener('keydown', handleKeydown);
+    container.removeEventListener('focusin', handleFocusIn);
+  };
 }
 
 /**
- * Envoie la demande d'accès bêta au backend via un POST JSON vers /v1/beta/request.
- * Gère le statut loading (anti double soumission), la validation de l'e-mail,
- * les réponses HTTP non-OK, les erreurs réseau et le succès.
- * Retourne true si la demande a été acceptée par le serveur.
+ * Composable d'accès à l'état partagé de la modale bêta et à la soumission réelle.
+ * @returns Objet contenant les réactifs et fonctions pour gérer la modale
  */
-export async function submitBetaRequest(payload: BetaRequestPayload): Promise<boolean> {
-  if (submitState.value.status === 'loading') return false;
-  if (!isValidEmail(payload.email)) {
-    submitState.value = {
-      status: 'error',
-      errorMessage: tr('modal.errorEmail'),
-      successMessage: '',
-    };
-    return false;
-  }
-
-  submitState.value = { status: 'loading', errorMessage: '', successMessage: '' };
-
-  try {
-    const res = await fetch(BETA_REQUEST_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Accept: 'application/json',
-      },
-      body: JSON.stringify(payload),
-    });
-
-    if (!res.ok) {
-      let detail = tr('modal.errorHttp', { status: res.status });
-      try {
-        const data = (await res.json()) as BetaRequestResponse;
-        detail = data.error ?? data.message ?? detail;
-      } catch {
-        /* Réponse non JSON : on conserve le message par défaut. */
-      }
-      submitState.value = { status: 'error', errorMessage: detail, successMessage: '' };
-      return false;
-    }
-
-    let successMessage = tr('modal.successMsg');
-    try {
-      const data = (await res.json()) as BetaRequestResponse;
-      if (data.message) successMessage = data.message;
-    } catch {
-      /* Réponse vide ou non JSON : le message par défaut est conservé. */
-    }
-    submitState.value = { status: 'success', errorMessage: '', successMessage };
-    return true;
-  } catch {
-    submitState.value = {
-      status: 'error',
-      errorMessage: tr('modal.errorNetwork'),
-      successMessage: '',
-    };
-    return false;
-  }
-}
-
-/** Composable d'accès à l'état partagé de la modale bêta et à la soumission réelle. */
 export function useBetaModal(): {
   isOpen: typeof isOpen;
   submitState: typeof submitState;
-  openBetaModal: () => void;
+  openBetaModal: (trigger?: HTMLElement) => void;
   closeBetaModal: () => void;
   resetBetaSubmitState: () => void;
   submitBetaRequest: (payload: BetaRequestPayload) => Promise<boolean>;
@@ -154,4 +133,48 @@ export function useBetaModal(): {
     submitBetaRequest,
     isValidEmail,
   };
+}
+
+/**
+ * Valide un email selon le format RFC 5322 simplifié.
+ * @param email Adresse email à valider
+ * @returns true si l'email est valide
+ */
+function isValidEmail(email: string): boolean {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+}
+
+/**
+ * Soumet une demande d'accès bêta à l'API interne.
+ * @param payload Données du formulaire de demande bêta
+ * @returns true si la soumission a réussi
+ */
+async function submitBetaRequest(payload: BetaRequestPayload): Promise<boolean> {
+  submitState.value.status = 'submitting';
+  submitState.value.errorMessage = '';
+  submitState.value.successMessage = '';
+
+  try {
+    const response = await fetch('/api/beta-request', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      throw new Error('Échec de la soumission de la demande');
+    }
+
+    submitState.value.status = 'success';
+    submitState.value.successMessage = 'Demande envoyée avec succès !';
+    return true;
+  } catch (error) {
+    submitState.value.status = 'error';
+    submitState.value.errorMessage =
+      error instanceof Error ? error.message : 'Une erreur est survenue';
+    return false;
+  }
 }

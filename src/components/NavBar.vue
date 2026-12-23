@@ -2,34 +2,37 @@
 import { onMounted, onUnmounted, ref, watch } from 'vue';
 import Icon from './Icon.vue';
 import { useI18n } from '../composables/useLocale';
+import { useLatestRelease } from '../composables/useLatestRelease';
+import { useDocsRouter } from '../composables/useDocsRouter';
 
 const { t, locale, setLocale } = useI18n();
+const { primaryDownloadUrl, isDirectDownload } = useLatestRelease();
+const { isDocsView, navigateToDoc, navigateToHome } = useDocsRouter();
 
 const scrolled = ref(false);
 const open = ref(false);
 
-/** True sous le breakpoint xl : le menu hamburger est rendu sous 1280 px (évite tout chevauchement/clipping des 7 liens + FR/EN + CTA entre lg et xl). */
+/** True sous le breakpoint lg : le menu hamburger est rendu sous 1024 px. */
 const isMobile = ref(
-  typeof window !== 'undefined' && window.matchMedia('(max-width: 1279px)').matches,
+  typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches,
 );
 let mobileMq: MediaQueryList | null = null;
 
-/** Synchronise `isMobile` avec la media query (max-width: 1279px). */
+/** Synchronise `isMobile` avec la media query (max-width: 1023px). */
 function onMobileMq() {
   isMobile.value = mobileMq?.matches ?? false;
 }
 
 const logoUrl = `${import.meta.env.BASE_URL}assets/logo-vaix-horizontal.svg`;
 
-/** Liens de navigation numérotés 01–07, dans l'ordre des sections de la page (libellés traduits via i18n). */
+/** 6 liens principaux dans la barre supérieure (les sous-sections restent accessibles via le footer). */
 const links = [
-  { href: '#fonctionnalites', labelKey: 'nav.features', num: '01' },
-  { href: '#agents', labelKey: 'nav.agents', num: '02' },
-  { href: '#palette', labelKey: 'nav.palette', num: '03' },
-  { href: '#stack', labelKey: 'nav.stack', num: '04' },
-  { href: '#integrations', labelKey: 'nav.integrations', num: '05' },
-  { href: '#equipes', labelKey: 'nav.teams', num: '06' },
-  { href: '#telecharger', labelKey: 'nav.download', num: '07' },
+  { href: '#fonctionnalites', labelKey: 'nav.features' },
+  { href: '#agents', labelKey: 'nav.agents' },
+  { href: '#integrations', labelKey: 'nav.integrations' },
+  { href: '#equipes', labelKey: 'nav.teamsShort' },
+  { href: '#sync', labelKey: 'nav.sync' },
+  { href: '#tarifs', labelKey: 'nav.pricing' },
 ];
 
 /** Bascule la langue du site (FR ↔ EN). */
@@ -62,7 +65,7 @@ watch(isMobile, (mobile) => {
 });
 
 onMounted(() => {
-  mobileMq = window.matchMedia('(max-width: 1279px)');
+  mobileMq = window.matchMedia('(max-width: 1023px)');
   mobileMq.addEventListener('change', onMobileMq);
   onMobileMq();
   window.addEventListener('scroll', onScroll, { passive: true });
@@ -81,27 +84,48 @@ onUnmounted(() => {
 <template>
   <header
     class="fixed inset-x-0 top-0 z-50 transition-all duration-500"
-    :class="scrolled || open ? 'bg-ink-950/80 shadow-[inset_0_-1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-xl' : 'bg-transparent'"
+    :class="scrolled || open || isDocsView ? 'bg-ink-950/85 shadow-[inset_0_-1px_0_0_rgba(255,255,255,0.06)] backdrop-blur-xl' : 'bg-transparent'"
   >
-    <nav class="container-vaix flex h-[72px] items-center justify-between gap-3">
-      <a href="#top" class="flex min-w-0 shrink-0 items-center gap-3" :aria-label="t('nav.backToTop')">
+    <nav :aria-label="t('a11y.mainNav')" class="container-vaix flex h-[72px] items-center justify-between gap-3">
+      <a
+        href="#top"
+        class="flex min-w-0 shrink-0 items-center gap-3"
+        :aria-label="t('nav.backToTop')"
+        @click.prevent="navigateToHome('#top')"
+      >
         <img :src="logoUrl" alt=">AIx STUDIO" class="h-6 w-auto max-w-[52vw] lg:h-7" />
       </a>
 
-      <!-- Desktop (≥ 1280 px) : liens numérotés + scrollspy (v-spy), switch de langue et CTA dans la barre. -->
+      <!-- Desktop (≥ 1024 px) : 6 liens principaux + Docs, switch de langue et CTA. -->
       <template v-if="!isMobile">
-        <div class="flex min-w-0 flex-1 items-center justify-center gap-4 overflow-hidden">
+        <div class="flex items-center justify-center gap-5 xl:gap-7">
           <a
             v-for="link in links"
             :key="link.href"
             :href="link.href"
             v-spy="link.href"
-            class="group relative flex shrink-0 items-baseline gap-1 whitespace-nowrap text-[13px] font-medium text-slate-400 transition-colors hover:text-white"
+            class="group relative shrink-0 whitespace-nowrap text-[13.5px] font-medium text-slate-400 transition-colors hover:text-white"
+            @click="isDocsView ? ($event.preventDefault(), navigateToHome(link.href)) : undefined"
           >
-            <span class="font-mono text-[9px] font-semibold text-vaix-cyan/70 transition-colors group-[.spy-active]:text-vaix-cyan">{{ link.num }}</span>
             <span class="relative">
               {{ t(link.labelKey) }}
               <span aria-hidden="true" class="absolute -bottom-1.5 left-0 h-[2px] w-full rounded-full bg-vaix-cyan opacity-0 transition-opacity duration-300 group-[.spy-active]:opacity-100"></span>
+            </span>
+          </a>
+          <a
+            href="#/docs/getting-started/introduction"
+            class="group relative shrink-0 whitespace-nowrap text-[13.5px] font-medium transition-colors"
+            :class="isDocsView ? 'text-white' : 'text-slate-400 hover:text-white'"
+            :aria-current="isDocsView ? 'page' : undefined"
+            @click.prevent="navigateToDoc('getting-started/introduction')"
+          >
+            <span class="relative">
+              {{ t('nav.docs') }}
+              <span
+                aria-hidden="true"
+                class="absolute -bottom-1.5 left-0 h-[2px] w-full rounded-full bg-vaix-cyan transition-opacity duration-300"
+                :class="isDocsView ? 'opacity-100' : 'opacity-0'"
+              ></span>
             </span>
           </a>
         </div>
@@ -121,7 +145,8 @@ onUnmounted(() => {
             <span :class="locale === 'en' ? 'text-vaix-cyan' : 'text-slate-500'">EN</span>
           </button>
           <a
-            href="#telecharger"
+            :href="primaryDownloadUrl"
+            :download="isDirectDownload ? '' : undefined"
             class="inline-flex items-center gap-2 whitespace-nowrap rounded-xl bg-gradient-to-r from-vaix-cyan via-vaix-blue to-vaix-violet px-4 py-2.5 text-[13px] font-bold text-white shadow-glow transition-all duration-300 hover:scale-105 hover:shadow-glow-lg"
           >
             <Icon icon="ri-download-2-line" class="shrink-0 text-base" />
@@ -154,11 +179,19 @@ onUnmounted(() => {
         v-for="link in links"
         :key="link.href"
         :href="link.href"
-        class="flex items-baseline gap-2 border-b border-white/[0.04] py-3.5 text-sm font-medium text-slate-300 transition-colors last:border-0 hover:text-white"
-        @click="closeMenu"
+        class="flex items-center border-b border-white/[0.04] py-3.5 text-sm font-medium text-slate-300 transition-colors last:border-0 hover:text-white"
+        @click="closeMenu(); isDocsView ? ($event.preventDefault(), navigateToHome(link.href)) : undefined"
       >
-        <span class="font-mono text-[10px] font-semibold text-vaix-cyan/70">{{ link.num }}</span>
         {{ t(link.labelKey) }}
+      </a>
+      <a
+        href="#/docs/getting-started/introduction"
+        class="flex items-center border-b border-white/[0.04] py-3.5 text-sm font-medium transition-colors hover:text-white"
+        :class="isDocsView ? 'text-vaix-cyan' : 'text-slate-300'"
+        :aria-current="isDocsView ? 'page' : undefined"
+        @click.prevent="closeMenu(); navigateToDoc('getting-started/introduction')"
+      >
+        {{ t('nav.docs') }}
       </a>
       <div class="mt-4 flex items-center border-t border-white/[0.06] pt-4">
         <!-- Switch de langue FR / EN, pleine largeur dans le menu burger -->
@@ -176,7 +209,8 @@ onUnmounted(() => {
         </button>
       </div>
       <a
-        href="#telecharger"
+        :href="primaryDownloadUrl"
+        :download="isDirectDownload ? '' : undefined"
         class="mt-3 flex w-full min-w-0 max-w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-vaix-cyan via-vaix-blue to-vaix-violet px-5 py-3 text-sm font-bold text-white shadow-glow"
         @click="closeMenu"
       >
