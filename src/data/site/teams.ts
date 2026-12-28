@@ -47,12 +47,12 @@ export const teamFeatures: Record<Locale, TeamFeature[]> = {
 export const betaCta: Record<Locale, BetaCta> = {
   fr: {
     label: "S'inscrire à la beta",
-    href: 'mailto:beta@vaix.studio?subject=Inscription%20beta%20%C3%A9quipes',
+    href: 'mailto:beta@vaix-studio.fr?subject=Inscription%20beta%20%C3%A9quipes',
     note: "Accès progressif — liste d'attente par ordre d'inscription.",
   },
   en: {
     label: 'Join the beta',
-    href: 'mailto:beta@vaix.studio?subject=Beta%20registration%20teams',
+    href: 'mailto:beta@vaix-studio.fr?subject=Beta%20registration%20teams',
     note: 'Progressive access — waitlist by registration order.',
   },
 };

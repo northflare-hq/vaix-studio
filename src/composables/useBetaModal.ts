@@ -1,4 +1,8 @@
 import { ref } from 'vue';
+import { useI18n } from './useLocale';
+
+/** Le site est statique : les demandes sont reçues par le relais >AIx-Sync. */
+const BETA_REQUEST_URL = 'https://vaix-sync.northflare.fr/v1/beta/request';
 
 /**
  * Types et interfaces pour la gestion de la modale bêta.
@@ -146,17 +150,18 @@ function isValidEmail(email: string): boolean {
 }
 
 /**
- * Soumet une demande d'accès bêta à l'API interne.
+ * Soumet une demande d'accès bêta au relais.
  * @param payload Données du formulaire de demande bêta
  * @returns true si la soumission a réussi
  */
 async function submitBetaRequest(payload: BetaRequestPayload): Promise<boolean> {
+  const { t } = useI18n();
   submitState.value.status = 'submitting';
   submitState.value.errorMessage = '';
   submitState.value.successMessage = '';
 
   try {
-    const response = await fetch('/api/beta-request', {
+    const response = await fetch(BETA_REQUEST_URL, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -165,16 +170,15 @@ async function submitBetaRequest(payload: BetaRequestPayload): Promise<boolean> 
     });
 
     if (!response.ok) {
-      throw new Error('Échec de la soumission de la demande');
+      throw new Error(`HTTP ${response.status}`);
     }
 
     submitState.value.status = 'success';
-    submitState.value.successMessage = 'Demande envoyée avec succès !';
+    submitState.value.successMessage = t('modal.successMsg');
     return true;
-  } catch (error) {
+  } catch {
     submitState.value.status = 'error';
-    submitState.value.errorMessage =
-      error instanceof Error ? error.message : 'Une erreur est survenue';
+    submitState.value.errorMessage = t('modal.sendError');
     return false;
   }
 }

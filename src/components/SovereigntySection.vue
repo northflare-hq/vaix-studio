@@ -468,7 +468,7 @@ onUnmounted(() => {
               </p>
               <div class="flex flex-col gap-3 sm:flex-row">
                 <a
-                  href="mailto:beta@vaix.studio?subject=%5B%3EAIx%20STUDIO%5D%20Enterprise%20Souverainet%C3%A9"
+                  href="mailto:beta@vaix-studio.fr?subject=%5B%3EAIx%20STUDIO%5D%20Enterprise%20Souverainet%C3%A9"
                   class="btn-primary !w-full justify-center !py-3 !text-xs sm:!w-auto sm:!px-5"
                 >
                   <Icon icon="ri-mail-line" />

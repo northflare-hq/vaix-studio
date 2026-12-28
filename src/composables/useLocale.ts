@@ -7,8 +7,20 @@ export type Locale = 'fr' | 'en';
 /** Clé de persistance de la langue choisie dans localStorage. */
 const STORAGE_KEY = 'vaix-locale';
 
-/** Lit la langue initiale : localStorage > attribut <html lang> > 'fr'. */
+/** Paramètre d'adresse qui impose la langue (`?lang=en`), utilisé par les domaines .com et .eu. */
+const URL_PARAM = 'lang';
+
+/** Langue demandée par l'adresse, ou null si elle est absente ou inconnue. */
+function readUrlLocale(): Locale | null {
+  if (typeof window === 'undefined') return null;
+  const value = new URLSearchParams(window.location.search).get(URL_PARAM)?.toLowerCase();
+  return value === 'en' || value === 'fr' ? value : null;
+}
+
+/** Lit la langue initiale : adresse > localStorage > attribut <html lang> > 'fr'. */
 function readInitialLocale(): Locale {
+  const fromUrl = readUrlLocale();
+  if (fromUrl) return fromUrl;
   try {
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored === 'en' || stored === 'fr') return stored;
@@ -44,9 +56,14 @@ watch(
   { immediate: true },
 );
 
-/** Change la langue active du site (FR ↔ EN). */
+/** Change la langue active du site (FR ↔ EN), et l'adresse si elle en imposait une. */
 export function setLocale(value: Locale): void {
   locale.value = value;
+  if (readUrlLocale()) {
+    const url = new URL(window.location.href);
+    url.searchParams.set(URL_PARAM, value);
+    window.history.replaceState(window.history.state, '', url);
+  }
 }
 
 /**
