@@ -1,0 +1,3 @@
+Textes légaux publiés sur le site : mentions-legales.md, cgu.md, cgv.md, confidentialite.md, sous-traitance.md.
+Ajouter un fichier crée sa page et son lien. Sans cgv.md, l'achat reste fermé en mode réel.
+Le build échoue s'il reste « [À COMPLÉTER », « [À VALIDER » ou « [À VÉRIFIER » dans un texte.

@@ -9,6 +9,8 @@ import DocEcosystemDiagram from './DocEcosystemDiagram.vue';
 
 defineProps<{
   blocks: DocBlock[];
+  /** Sans lien d'ancre : les ancres mènent aux pages de la documentation. */
+  plainHeadings?: boolean;
 }>();
 
 const { t } = useI18n();
@@ -83,6 +85,7 @@ onUnmounted(() => {
       >
         <span>{{ block.text }}</span>
         <button
+          v-if="!plainHeadings"
           type="button"
           class="rounded-md px-1.5 py-0.5 font-mono text-base text-slate-500 opacity-0 transition-opacity hover:text-vaix-cyan focus:opacity-100 group-hover:opacity-100"
           :aria-label="`#${block.id}`"
@@ -99,6 +102,7 @@ onUnmounted(() => {
       >
         <span>{{ block.text }}</span>
         <button
+          v-if="!plainHeadings"
           type="button"
           class="rounded-md px-1.5 py-0.5 font-mono text-sm text-slate-500 opacity-0 transition-opacity hover:text-vaix-cyan focus:opacity-100 group-hover:opacity-100"
           :aria-label="`#${block.id}`"
