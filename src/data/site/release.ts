@@ -1,9 +1,9 @@
 import type { Locale } from '../../composables/useLocale';
 import type { DownloadItem, KeyMetric } from './types';
 
-const RELEASE_VERSION = '0.22.0';
+const RELEASE_VERSION = '0.25.0';
 const RELEASE_TAG = `v${RELEASE_VERSION}`;
-const RELEASE_BASE_URL = `https://github.com/vAIX-Studio/get-vAIx-Studio/releases/download/${RELEASE_TAG}`;
+const RELEASE_BASE_URL = `https://github.com/northflare-hq/vaix-studio/releases/download/${RELEASE_TAG}`;
 
 /** Bandeau de chiffres-clés affiché sous le hero. */
 export const keyMetrics: Record<Locale, KeyMetric[]> = {

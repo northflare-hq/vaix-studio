@@ -184,9 +184,9 @@ async function onSubmit(): Promise<void> {
               <p class="text-center text-xs text-slate-500">
                 {{ t('modal.fallback') }}
                 <a
-                  href="mailto:vaix.studio.app@gmail.com?subject=%5B%3EAIx%20STUDIO%5D%20Demande%20acc%C3%A8s%20B%C3%AAta"
+                  href="mailto:beta@vaix-studio.fr?subject=%5B%3EAIx%20STUDIO%5D%20Demande%20acc%C3%A8s%20B%C3%AAta"
                   class="text-vaix-cyan hover:underline"
-                >vaix.studio.app@gmail.com</a>.
+                >beta@vaix-studio.fr</a>.
               </p>
             </form>
 

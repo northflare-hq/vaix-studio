@@ -21,8 +21,8 @@ const productLinks = [
 ];
 
 const resourceLinks = [
-  { href: 'https://github.com/vAIx-Studio/get-vAIx-Studio', labelKey: 'footer.github' },
-  { href: 'https://github.com/vAIx-Studio/get-vAIx-Studio/releases', labelKey: 'footer.releases' },
+  { href: 'https://github.com/northflare-hq/vaix-studio', labelKey: 'footer.github' },
+  { href: 'https://github.com/northflare-hq/vaix-studio/releases', labelKey: 'footer.releases' },
   { href: 'https://ollama.com', labelKey: 'footer.ollama' },
 ];
 </script>
@@ -70,7 +70,7 @@ const resourceLinks = [
       </nav>
       <div>
         <p class="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500">{{ t('footer.contact') }}</p>
-        <a href="mailto:beta@vaix.studio" class="block py-1 text-sm text-inkText-400 transition-colors hover:text-white">beta@vaix.studio</a>
+        <a href="mailto:contact@vaix-studio.fr" class="block py-1 text-sm text-inkText-400 transition-colors hover:text-white">contact@vaix-studio.fr</a>
         <p class="mt-3 text-xs font-medium text-slate-300 sm:text-sm">© {{ year }} Northflare</p>
         <p class="mt-1 text-xs text-slate-500">{{ t('footer.publisher') }}</p>
       </div>

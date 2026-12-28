@@ -20,16 +20,16 @@ interface GitHubRelease {
   assets?: GitHubAsset[];
 }
 
-const LATEST_API_URL = 'https://api.github.com/repos/vAIX-Studio/get-vAIx-Studio/releases/latest';
-const RELEASES_PAGE_URL = 'https://github.com/vAIX-Studio/get-vAIx-Studio/releases/latest';
+const LATEST_API_URL = 'https://api.github.com/repos/northflare-hq/vaix-studio/releases/latest';
+const RELEASES_PAGE_URL = 'https://github.com/northflare-hq/vaix-studio/releases/latest';
 
-const FALLBACK_VERSION = 'v0.22.0';
+const FALLBACK_VERSION = 'v0.25.0';
 const FALLBACK_MAC_URL =
-  'https://github.com/vAIX-Studio/get-vAIx-Studio/releases/download/v0.22.0/vAIx.STUDIO_0.22.0_universal.dmg';
+  'https://github.com/northflare-hq/vaix-studio/releases/download/v0.25.0/vAIx.STUDIO_0.25.0_universal.dmg';
 const FALLBACK_WIN_URL =
-  'https://github.com/vAIX-Studio/get-vAIx-Studio/releases/download/v0.22.0/vAIx.STUDIO_0.22.0_x64-setup.exe';
+  'https://github.com/northflare-hq/vaix-studio/releases/download/v0.25.0/vAIx.STUDIO_0.25.0_x64-setup.exe';
 const FALLBACK_WIN_MSI_URL =
-  'https://github.com/vAIX-Studio/get-vAIx-Studio/releases/download/v0.22.0/vAIx.STUDIO_0.22.0_x64_en-US.msi';
+  'https://github.com/northflare-hq/vaix-studio/releases/download/v0.25.0/vAIx.STUDIO_0.25.0_x64_en-US.msi';
 
 /** Détecte le système d'exploitation du visiteur (macOS, Windows ou autre). */
 function detectOs(): DetectedOs {
@@ -79,7 +79,7 @@ async function loadLatestRelease(): Promise<void> {
     const msi = assets.find((a) => a.name.endsWith('.msi') && !a.name.endsWith('.sig'));
     if (msi?.browser_download_url) winMsiUrl.value = msi.browser_download_url;
   } catch {
-    /* Hors-ligne ou rate-limit GitHub : conserve les URLs de fallback v0.22.0. */
+    /* Hors-ligne ou rate-limit GitHub : conserve les URLs de fallback v0.25.0. */
   }
 }
 
