@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { useI18n } from '../composables/useLocale';
 import { useDocsRouter } from '../composables/useDocsRouter';
+import { useBilling } from '../composables/useBilling';
+import { CONTRACT_HREFS, legalHref } from '../composables/useSitePage';
+import { legalSlugs } from '../data/legal';
 import NorthflareBadge from './NorthflareBadge.vue';
 
 const { t } = useI18n();
 const { isDocsView, navigateToDoc, navigateToHome } = useDocsRouter();
+const { canBuy } = useBilling();
 const year = new Date().getFullYear();
 const logoUrl = `${import.meta.env.BASE_URL}assets/logo-vaix-horizontal.svg`;
 
@@ -75,5 +79,16 @@ const resourceLinks = [
         <p class="mt-1 text-xs text-slate-500">{{ t('footer.publisher') }}</p>
       </div>
     </div>
+    <nav
+      v-if="legalSlugs.length || canBuy"
+      :aria-label="t('legal.nav')"
+      class="container-vaix mt-10 flex flex-wrap gap-x-6 gap-y-2 text-xs text-inkText-400"
+    >
+      <a v-for="slug in legalSlugs" :key="slug" :href="legalHref(slug)" class="hover:text-white">{{ t(`legal.${slug}`) }}</a>
+      <template v-if="canBuy">
+        <a :href="CONTRACT_HREFS.cancel" class="hover:text-white">{{ t('contract.cancel.link') }}</a>
+        <a :href="CONTRACT_HREFS.withdraw" class="hover:text-white">{{ t('contract.withdraw.link') }}</a>
+      </template>
+    </nav>
   </footer>
 </template>

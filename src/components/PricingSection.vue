@@ -4,12 +4,15 @@ import { useSite } from '../composables/useSite';
 import { useI18n } from '../composables/useLocale';
 import { openBetaModal } from '../composables/useBetaModal';
 import { useLatestRelease } from '../composables/useLatestRelease';
+import { isPaidPlan, useBilling } from '../composables/useBilling';
 import type { PricingPlan } from '../data/site';
 import Icon from './Icon.vue';
 
 const site = useSite();
 const { t } = useI18n();
 const { primaryDownloadUrl, isDirectDownload } = useLatestRelease();
+
+const { canBuy, portalUrl, openCheckout } = useBilling();
 
 const billing = ref<'monthly' | 'annual'>('annual');
 const showMatrix = ref(false);
@@ -21,8 +24,19 @@ const badgeColors: Record<PricingPlan['accent'], string> = {
   x: 'border-vaix-orange/40 bg-vaix-orange/10 text-vaix-orange',
 };
 
+function buyable(plan: PricingPlan): boolean {
+  return canBuy.value && isPaidPlan(plan.id);
+}
+
+function annualUnit(plan: PricingPlan): string {
+  if (plan.id === 'pro') return t('pricing.perYear');
+  return plan.id === 'business' ? t('pricing.perUserYear') : plan.unit;
+}
+
 function handleCta(plan: PricingPlan): void {
-  if (plan.ctaAction === 'beta') {
+  if (canBuy.value && isPaidPlan(plan.id)) {
+    openCheckout(plan.id, billing.value === 'annual' ? 'year' : 'month');
+  } else if (plan.ctaAction === 'beta') {
     openBetaModal();
   } else if (plan.ctaAction === 'download') {
     if (isDirectDownload.value) {
@@ -160,7 +174,7 @@ function stripCheck(val: string): string {
                       {{ billing === 'annual' ? plan.annualPrice : plan.monthlyPrice }}
                     </span>
                     <span class="text-xs text-slate-400">
-                      {{ billing === 'annual' && plan.id !== 'free' && plan.id !== 'enterprise' ? (plan.id === 'business' ? '/ util. / an' : '/ an') : plan.unit }}
+                      {{ billing === 'annual' ? annualUnit(plan) : plan.unit }}
                     </span>
                   </div>
                   <p
@@ -207,16 +221,21 @@ function stripCheck(val: string): string {
                 :class="plan.highlight ? 'btn-primary' : 'btn-secondary'"
                 @click="handleCta(plan)"
               >
-                <Icon :icon="plan.ctaAction === 'beta' ? 'hugeicons:test-tube-01' : 'ri-download-2-line'" />
-                <span>{{ plan.ctaLabel }}</span>
+                <Icon :icon="buyable(plan) ? 'ri-shopping-cart-line' : plan.ctaAction === 'beta' ? 'hugeicons:test-tube-01' : 'ri-download-2-line'" />
+                <span>{{ buyable(plan) ? t('billing.subscribe') : plan.ctaLabel }}</span>
               </button>
-              <p v-if="plan.ctaAction === 'beta'" class="mt-2 text-center font-mono text-[10px] text-slate-500">
+              <p v-if="plan.ctaAction === 'beta' && !buyable(plan)" class="mt-2 text-center font-mono text-[10px] text-slate-500">
                 {{ t('pricing.paymentsLater') }}
               </p>
             </div>
           </article>
         </div>
       </div>
+
+      <p v-if="portalUrl" class="mt-8 text-center text-sm text-inkText-400">
+        {{ t('billing.already') }}
+        <a :href="portalUrl" class="font-semibold text-vaix-cyan underline underline-offset-4 hover:text-white">{{ t('billing.portal') }}</a>
+      </p>
 
       <!-- Bouton d'ouverture du tableau comparatif complet -->
       <div class="mt-10 text-center">

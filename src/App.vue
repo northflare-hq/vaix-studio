@@ -16,9 +16,15 @@ import DownloadSection from "./components/DownloadSection.vue";
 import FooterSection from "./components/FooterSection.vue";
 import BetaModal from "./components/BetaModal.vue";
 import DocsPage from "./components/docs/DocsPage.vue";
+import CheckoutModal from "./components/CheckoutModal.vue";
+import CheckoutReturn from "./components/CheckoutReturn.vue";
+import LegalPage from "./components/LegalPage.vue";
+import ContractRequestPage from "./components/ContractRequestPage.vue";
 import { useDocsRouter } from "./composables/useDocsRouter";
+import { useSitePage } from "./composables/useSitePage";
 
 const { isDocsView } = useDocsRouter();
+const { page } = useSitePage();
 const { t } = useI18n();
 const visible = ref(false);
 let glowTicking = false;
@@ -70,7 +76,10 @@ onUnmounted(() => {
     <NavBar />
     <!-- mt-[72px] : réserve la hauteur du header fixe (72 px) dans le flux pour éviter tout chevauchement fixed/main -->
     <main id="main-content" tabindex="-1" class="relative mt-[72px] w-full max-w-full overflow-x-clip">
+      <CheckoutReturn v-if="!isDocsView && !page" />
       <DocsPage v-if="isDocsView" />
+      <LegalPage v-else-if="page?.type === 'legal'" :slug="page.slug" />
+      <ContractRequestPage v-else-if="page?.type === 'contract'" :kind="page.kind" />
       <template v-else>
         <HeroSection />
         <FeaturesSection />
@@ -87,5 +96,6 @@ onUnmounted(() => {
     </main>
     <FooterSection />
     <BetaModal />
+    <CheckoutModal />
   </div>
 </template>
