@@ -27,10 +27,33 @@ export function isPaidPlan(id: string): id is PaidPlan {
   return id in OFFERS;
 }
 
+/** Remise sur la première année d'un abonnement annuel, tant qu'il reste des places. */
+export interface LaunchOffer {
+  percentOff: number;
+  remaining: number | null;
+}
+
+/** Montant annuel la première année ; la remise porte sur le total, comme chez Stripe. */
+export function launchTotal(plan: PaidPlan, seats: number, offer: LaunchOffer): number {
+  const cents = OFFERS[plan].year * seats * 100;
+  return (cents - Math.round((cents * offer.percentOff) / 100)) / 100;
+}
+
+export function formatEuros(amount: number, locale: string): string {
+  const digits = Number.isInteger(amount) ? 0 : 2;
+  return new Intl.NumberFormat(locale === 'en' ? 'en-IE' : 'fr-FR', {
+    style: 'currency',
+    currency: 'EUR',
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  }).format(amount);
+}
+
 interface BillingStatus {
   enabled: boolean;
   testMode: boolean;
   portalUrl: string | null;
+  launchOffers: Partial<Record<PaidPlan, LaunchOffer>>;
 }
 
 export interface CheckoutPayload {
@@ -40,6 +63,8 @@ export interface CheckoutPayload {
   seats: number;
   organization: string;
   locale: string;
+  /** Le prix de lancement est affiché : le relais refuse plutôt que de vendre plus cher. */
+  launchOffer: boolean;
 }
 
 export interface ContractRequestPayload {
@@ -89,6 +114,18 @@ function httpsUrl(value: unknown): string | null {
   return typeof value === 'string' && value.startsWith('https://') ? value : null;
 }
 
+function readLaunchOffers(value: unknown): BillingStatus['launchOffers'] {
+  const offers: BillingStatus['launchOffers'] = {};
+  if (!isRecord(value)) return offers;
+  for (const plan of ['pro', 'business', 'enterprise'] as const) {
+    const offer = value[plan];
+    if (!isRecord(offer) || typeof offer.percentOff !== 'number') continue;
+    const remaining = typeof offer.remaining === 'number' ? offer.remaining : null;
+    offers[plan] = { percentOff: offer.percentOff, remaining };
+  }
+  return offers;
+}
+
 async function loadStatus(): Promise<void> {
   try {
     const response = await fetch(`${RELAY_URL}/v1/billing/status`);
@@ -98,6 +135,7 @@ async function loadStatus(): Promise<void> {
       enabled: body.enabled === true,
       testMode: body.testMode !== false,
       portalUrl: httpsUrl(body.portalUrl),
+      launchOffers: readLaunchOffers(body.launchOffers),
     };
   } catch {
     /* Relais injoignable : le site garde la demande d'accès bêta. */
@@ -151,6 +189,11 @@ const canBuy = computed(() => {
 const isTestMode = computed(() => status.value?.testMode === true);
 const portalUrl = computed(() => (canBuy.value ? (status.value?.portalUrl ?? null) : null));
 
+/** Offre en cours pour ce plan, si la vente est ouverte. */
+function launchOffer(plan: PaidPlan): LaunchOffer | null {
+  return canBuy.value ? (status.value?.launchOffers[plan] ?? null) : null;
+}
+
 function openCheckout(plan: PaidPlan, interval: BillingInterval): void {
   checkoutInterval.value = OFFERS[plan].month === null ? 'year' : interval;
   checkoutPlan.value = plan;
@@ -166,6 +209,8 @@ export function useBilling() {
     canBuy,
     isTestMode,
     portalUrl,
+    launchOffer,
+    reloadStatus: loadStatus,
     checkoutPlan,
     checkoutInterval,
     openCheckout,

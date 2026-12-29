@@ -4,15 +4,15 @@ import { useSite } from '../composables/useSite';
 import { useI18n } from '../composables/useLocale';
 import { openBetaModal } from '../composables/useBetaModal';
 import { useLatestRelease } from '../composables/useLatestRelease';
-import { isPaidPlan, useBilling } from '../composables/useBilling';
+import { formatEuros, isPaidPlan, launchTotal, useBilling } from '../composables/useBilling';
 import type { PricingPlan } from '../data/site';
 import Icon from './Icon.vue';
 
 const site = useSite();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { primaryDownloadUrl, isDirectDownload } = useLatestRelease();
 
-const { canBuy, portalUrl, openCheckout } = useBilling();
+const { canBuy, portalUrl, openCheckout, launchOffer } = useBilling();
 
 const billing = ref<'monthly' | 'annual'>('annual');
 const showMatrix = ref(false);
@@ -26,6 +26,24 @@ const badgeColors: Record<PricingPlan['accent'], string> = {
 
 function buyable(plan: PricingPlan): boolean {
   return canBuy.value && isPaidPlan(plan.id);
+}
+
+/** Prix de lancement à afficher : seulement quand la carte montre le prix annuel. */
+function launchOf(plan: PricingPlan): { price: string; then: string; badge: string; left: string } | null {
+  if (!isPaidPlan(plan.id)) return null;
+  if (billing.value === 'monthly' && plan.monthlyPrice !== null) return null;
+  const offer = launchOffer(plan.id);
+  if (!offer) return null;
+  const left =
+    offer.remaining === null
+      ? ''
+      : t('pricing.launch.left').replace('{n}', String(offer.remaining));
+  return {
+    price: formatEuros(launchTotal(plan.id, 1, offer), locale.value),
+    then: t('pricing.launch.then').replace('{price}', `${plan.annualPrice} ${annualUnit(plan)}`),
+    badge: `${t('pricing.launch.badge')} -${offer.percentOff} %`,
+    left,
+  };
 }
 
 function annualUnit(plan: PricingPlan): string {
@@ -164,7 +182,20 @@ function stripCheck(val: string): string {
 
               <!-- Prix -->
               <div class="mt-5 border-y border-white/[0.06] py-4">
-                <template v-if="billing === 'monthly' && plan.monthlyPrice === null">
+                <template v-if="launchOf(plan)">
+                  <p class="mb-2 inline-block rounded-full bg-vaix-orange/20 px-2.5 py-0.5 text-[11px] font-bold text-vaix-orange">
+                    {{ launchOf(plan)?.badge }}
+                  </p>
+                  <div class="flex flex-wrap items-baseline gap-x-1.5">
+                    <span class="font-display text-3xl font-black text-white">{{ launchOf(plan)?.price }}</span>
+                    <span class="text-xs text-slate-400">
+                      {{ t(plan.id === 'pro' ? 'pricing.launch.unit' : 'pricing.launch.unitTeam') }}
+                    </span>
+                  </div>
+                  <p class="mt-1 text-xs text-slate-200">{{ launchOf(plan)?.then }}</p>
+                  <p v-if="launchOf(plan)?.left" class="mt-1 font-mono text-[11px] text-vaix-orange">{{ launchOf(plan)?.left }}</p>
+                </template>
+                <template v-else-if="billing === 'monthly' && plan.monthlyPrice === null">
                   <p class="font-display text-2xl font-extrabold text-white">{{ plan.annualPrice }}</p>
                   <p class="mt-1 font-mono text-[11px] text-vaix-orange">{{ t('pricing.annualOnly') }} ({{ plan.unit }})</p>
                 </template>

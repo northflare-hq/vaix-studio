@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
-import { BillingError, OFFERS, useBilling } from '../composables/useBilling';
+import { BillingError, OFFERS, formatEuros, launchTotal, useBilling } from '../composables/useBilling';
 import { setupFocusTrap } from '../composables/useBetaModal';
 import { useI18n } from '../composables/useLocale';
 import { useSite } from '../composables/useSite';
@@ -9,7 +9,8 @@ import { legalHref } from '../composables/useSitePage';
 import Icon from './Icon.vue';
 
 /** Dernière étape avant la page de paiement Stripe : durée, utilisateurs, e-mail de livraison. */
-const { checkoutPlan, checkoutInterval, closeCheckout, createCheckout, isTestMode } = useBilling();
+const { checkoutPlan, checkoutInterval, closeCheckout, createCheckout, isTestMode, launchOffer, reloadStatus } =
+  useBilling();
 const { t, locale } = useI18n();
 const site = useSite();
 
@@ -36,18 +37,37 @@ const seatsValid = computed(
 );
 
 function money(amount: number): string {
-  return new Intl.NumberFormat(locale.value === 'en' ? 'en-IE' : 'fr-FR', {
-    style: 'currency',
-    currency: 'EUR',
-    maximumFractionDigits: 0,
-  }).format(amount);
+  return formatEuros(amount, locale.value);
+}
+
+const launch = computed(() => (checkoutPlan.value ? launchOffer(checkoutPlan.value) : null));
+const launchApplies = computed(() => launch.value !== null && checkoutInterval.value === 'year');
+
+function choicePrice(choice: 'month' | 'year'): string {
+  if (choice === 'year' && launch.value && checkoutPlan.value) {
+    return money(launchTotal(checkoutPlan.value, 1, launch.value));
+  }
+  return money(offer.value?.[choice] ?? 0);
 }
 
 const total = computed(() => {
   const price = offer.value?.[checkoutInterval.value];
   if (price === undefined || price === null || !seatsValid.value) return '—';
+  if (launchApplies.value && launch.value && checkoutPlan.value) {
+    return money(launchTotal(checkoutPlan.value, seats.value, launch.value));
+  }
   return `${money(price * seats.value)} ${t(`checkout.per.${checkoutInterval.value}`)}`;
 });
+
+/** Prix normal après la première année, à dire avant l'achat. */
+const afterLaunch = computed(() =>
+  launchApplies.value && offer.value && seatsValid.value
+    ? t(forTeam.value ? 'checkout.launch.thenTeam' : 'checkout.launch.then').replace(
+        '{price}',
+        money(offer.value.year * seats.value),
+      )
+    : '',
+);
 
 watch(checkoutPlan, async (plan) => {
   document.body.style.overflow = plan ? 'hidden' : '';
@@ -97,11 +117,14 @@ async function submit(): Promise<void> {
         seats: seats.value,
         organization: organization.value,
         locale: locale.value,
+        launchOffer: launchApplies.value,
       }),
     );
   } catch (e) {
     const code = e instanceof BillingError ? e.code : '';
-    errorKey.value = ['INVALID_INPUT', 'TEST_MODE', 'RATE_LIMITED'].includes(code)
+    // Le total affiché repasse au prix normal avant tout nouvel essai.
+    if (code === 'LAUNCH_OFFER_ENDED') await reloadStatus();
+    errorKey.value = ['INVALID_INPUT', 'TEST_MODE', 'RATE_LIMITED', 'LAUNCH_OFFER_ENDED'].includes(code)
       ? `checkout.error.${code}`
       : 'checkout.error.other';
     sending.value = false;
@@ -148,7 +171,7 @@ async function submit(): Promise<void> {
                 >
                   <input v-model="checkoutInterval" type="radio" name="interval" :value="choice" class="sr-only" />
                   <span class="block font-semibold">{{ t(choice === 'month' ? 'pricing.monthly' : 'pricing.annual') }}</span>
-                  <span class="block text-xs">{{ money(offer[choice] ?? 0) }}{{ forTeam ? t('checkout.perUser') : '' }}</span>
+                  <span class="block text-xs">{{ choicePrice(choice) }}{{ forTeam ? t('checkout.perUser') : '' }}{{ choice === 'year' && launch ? `, ${t('pricing.launch.unit')}` : '' }}</span>
                 </label>
               </div>
             </fieldset>
@@ -171,9 +194,13 @@ async function submit(): Promise<void> {
             </label>
 
             <div class="flex items-baseline justify-between border-t border-white/10 pt-4">
-              <span class="text-sm text-slate-300">{{ t('checkout.total') }}</span>
+              <span class="text-sm text-slate-300">
+                {{ t(launchApplies ? 'checkout.launch.total' : 'checkout.total') }}
+                <span v-if="launchApplies && launch" class="ml-1 rounded-full bg-vaix-orange/20 px-2 py-0.5 font-mono text-[11px] font-bold text-vaix-orange">-{{ launch.percentOff }} %</span>
+              </span>
               <span class="font-display text-xl font-extrabold text-white" aria-live="polite">{{ total }}</span>
             </div>
+            <p v-if="afterLaunch" class="text-sm text-slate-200">{{ afterLaunch }}</p>
             <p class="text-xs leading-relaxed text-slate-400">
               {{ t(`checkout.renewal.${checkoutInterval}`) }}
               <a v-if="hasLegalDoc('cgv')" :href="legalHref('cgv')" target="_blank" rel="noopener" class="text-vaix-cyan underline underline-offset-4">{{ t('legal.cgv') }}</a>

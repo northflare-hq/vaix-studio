@@ -248,6 +248,11 @@ export const messages: Record<Locale, Messages> = {
     'pricing.annualOnly': 'Annuel uniquement',
     'pricing.htNote': 'Tarifs affichés TTC · Licences commercialisées et facturées par Northflare',
     'pricing.paymentsLater': 'Accès bêta · Paiement disponible ultérieurement',
+    'pricing.launch.badge': 'Offre de lancement',
+    'pricing.launch.left': 'Places restantes : {n}',
+    'pricing.launch.unit': 'la 1re année',
+    'pricing.launch.unitTeam': '/ util. la 1re année',
+    'pricing.launch.then': 'puis {price}',
     'pricing.compareShow': 'Voir le tableau comparatif complet (6 catégories)',
     'pricing.compareHide': 'Masquer le tableau comparatif complet',
     'pricing.colFeature': 'Critère / Fonctionnalité',
@@ -271,6 +276,10 @@ export const messages: Record<Locale, Messages> = {
     'checkout.emailHelp': 'Votre clé de licence sera envoyée à cette adresse.',
     'checkout.emailHelpTeam': 'Les clés de licence, une par personne, seront envoyées à cette adresse.',
     'checkout.total': 'Total',
+    'checkout.launch.total': 'Première année',
+    'checkout.launch.then': 'Puis {price} / an, au prix normal, dès le premier renouvellement.',
+    'checkout.launch.thenTeam':
+      "Puis {price} / an, au prix normal, dès le premier renouvellement. Un utilisateur ajouté en cours d'année est au prix normal.",
     'checkout.renewal.month': 'Renouvelé chaque mois. Résiliable à tout moment, avec effet à la fin du mois payé.',
     'checkout.renewal.year': "Renouvelé chaque année. Résiliable à tout moment, avec effet à la fin de l'année payée.",
     'checkout.submit': 'Continuer vers le paiement',
@@ -278,6 +287,8 @@ export const messages: Record<Locale, Messages> = {
     'checkout.stripe': 'Paiement sécurisé par Stripe. Rien n\'est débité avant votre confirmation.',
     'checkout.error.INVALID_INPUT': "Vérifiez l'adresse e-mail, le nombre d'utilisateurs et le nom de l'entreprise.",
     'checkout.error.TEST_MODE': "Le paiement en ligne n'est pas encore ouvert à cette adresse.",
+    'checkout.error.LAUNCH_OFFER_ENDED':
+      "L'offre de lancement vient de se terminer pour ce plan. Le total ci-dessus est au prix normal : vous pouvez continuer ou fermer.",
     'checkout.error.RATE_LIMITED': 'Trop de tentatives. Réessayez dans une minute.',
     'checkout.error.other': 'Le paiement est momentanément indisponible. Réessayez, ou écrivez à support@vaix-studio.fr.',
 
@@ -747,6 +758,11 @@ export const messages: Record<Locale, Messages> = {
     'pricing.annualOnly': 'Annual only',
     'pricing.htNote': 'Prices shown incl. tax · Licenses sold and billed by Northflare',
     'pricing.paymentsLater': 'Beta access · Payments available later',
+    'pricing.launch.badge': 'Launch offer',
+    'pricing.launch.left': '{n} left',
+    'pricing.launch.unit': 'first year',
+    'pricing.launch.unitTeam': '/ user, first year',
+    'pricing.launch.then': 'then {price}',
     'pricing.compareShow': 'View full comparison table (6 categories)',
     'pricing.compareHide': 'Hide full comparison table',
     'pricing.colFeature': 'Feature / Criterion',
@@ -770,6 +786,10 @@ export const messages: Record<Locale, Messages> = {
     'checkout.emailHelp': 'Your license key will be sent to this address.',
     'checkout.emailHelpTeam': 'The license keys, one per person, will be sent to this address.',
     'checkout.total': 'Total',
+    'checkout.launch.total': 'First year',
+    'checkout.launch.then': 'Then {price} / year, the regular price, from the first renewal.',
+    'checkout.launch.thenTeam':
+      'Then {price} / year, the regular price, from the first renewal. Users added during the year are at the regular price.',
     'checkout.renewal.month': 'Renews every month. Cancel anytime, effective at the end of the paid month.',
     'checkout.renewal.year': 'Renews every year. Cancel anytime, effective at the end of the paid year.',
     'checkout.submit': 'Continue to payment',
@@ -777,6 +797,8 @@ export const messages: Record<Locale, Messages> = {
     'checkout.stripe': 'Secure payment by Stripe. Nothing is charged before you confirm.',
     'checkout.error.INVALID_INPUT': 'Check the e-mail address, the number of users and the company name.',
     'checkout.error.TEST_MODE': 'Online payment is not open to this address yet.',
+    'checkout.error.LAUNCH_OFFER_ENDED':
+      'The launch offer has just ended for this plan. The total above is the regular price: you can continue or close.',
     'checkout.error.RATE_LIMITED': 'Too many attempts. Try again in a minute.',
     'checkout.error.other': 'Payment is temporarily unavailable. Try again, or write to support@vaix-studio.fr.',
 
