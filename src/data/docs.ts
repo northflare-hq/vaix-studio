@@ -118,8 +118,8 @@ export const docSections: DocSection[] = [
         sectionId: 'usage',
         title: { fr: 'Travailler avec les agents', en: 'Working with Agents' },
         description: {
-          fr: 'Discussion, commandes /, mentions @, contexte, traitement des demandes, rôles, outils et édition.',
-          en: 'Chat, / commands, @ mentions, context, request pipeline, roles, tools, and tolerant code editing.',
+          fr: 'Discussion, commandes /, mentions @, contexte, rôles, outils, terminal et page testée en direct, édition.',
+          en: 'Discussion, / commands, @ mentions, context, roles, tools, live terminal and page testing, code editing.',
         },
         icon: 'ri-team-line',
         parsed: parseBilingual(agentsFr, agentsEn),
@@ -158,8 +158,8 @@ export const docSections: DocSection[] = [
         sectionId: 'project',
         title: { fr: 'Projet, Git et intégrations', en: 'Project, Git & Integrations' },
         description: {
-          fr: 'Branches et PR SemVer, intégrations par capacité, serveurs MCP stdio, bibliothèque et journal du projet.',
-          en: 'Branches and SemVer PRs, capability-based integrations, stdio MCP servers, document library, and log.',
+          fr: 'Branches gérées par l’app, conflits, suivi des PR et MR, intégrations par capacité, serveurs MCP stdio, bibliothèque et journal du projet.',
+          en: 'App-managed branches, conflicts, PR and MR tracking, capability-based integrations, stdio MCP servers, document library, and log.',
         },
         icon: 'ri-plug-line',
         parsed: parseBilingual(gitIntegrationsFr, gitIntegrationsEn),
@@ -188,8 +188,8 @@ export const docSections: DocSection[] = [
         sectionId: 'team',
         title: { fr: '>AIx-Sync — le relais', en: '>AIx-Sync — The Relay' },
         description: {
-          fr: 'Service Rust Axum + SQLite, relais officiel, serveur auto-hébergé Docker (Enterprise) et résilience hors ligne.',
-          en: 'Rust Axum + SQLite service, official relay, self-hosted Docker server (Enterprise), and offline resilience.',
+          fr: 'Service Rust Axum + SQLite, relais officiel, serveur auto-hébergé Docker (Enterprise ou option Business) et résilience hors ligne.',
+          en: 'Rust Axum + SQLite service, official relay, self-hosted Docker server (Enterprise or Business add-on), and offline resilience.',
         },
         icon: 'ri-refresh-line',
         parsed: parseBilingual(vaixSyncFr, vaixSyncEn),
@@ -206,8 +206,8 @@ export const docSections: DocSection[] = [
         sectionId: 'reference',
         title: { fr: 'Plans et licences', en: 'Plans & Licenses' },
         description: {
-          fr: 'Grille prévisionnelle (Free, Pro, Business, Enterprise), licences Ed25519 et badges BETA / PRO.',
-          en: 'Projected pricing (Free, Pro, Business, Enterprise), Ed25519 licenses, and BETA / PRO badges.',
+          fr: 'Grille prévisionnelle (Free, Pro, Business, Enterprise), licences Ed25519, badges, options et abonnement.',
+          en: 'Projected pricing (Free, Pro, Business, Enterprise), Ed25519 licenses, badges, add-ons, and subscription.',
         },
         icon: 'ri-vip-crown-line',
         parsed: parseBilingual(plansLicensesFr, plansLicensesEn),
@@ -226,10 +226,10 @@ export const docSections: DocSection[] = [
       {
         slug: 'reference/faq-glossary',
         sectionId: 'reference',
-        title: { fr: 'FAQ, Glossaire & Historique', en: 'FAQ, Glossary & History' },
+        title: { fr: 'FAQ & Glossaire', en: 'FAQ & Glossary' },
         description: {
-          fr: 'Questions fréquentes, définitions des termes clés et historique des mises à jour de la documentation.',
-          en: 'Frequently asked questions, key term definitions, and documentation update history.',
+          fr: 'Questions fréquentes et définitions des termes clés.',
+          en: 'Frequently asked questions and key term definitions.',
         },
         icon: 'ri-question-answer-line',
         parsed: parseBilingual(faqGlossaryFr, faqGlossaryEn),

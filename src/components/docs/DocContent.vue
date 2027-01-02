@@ -164,7 +164,12 @@ onUnmounted(() => {
         :class="block.ordered ? 'list-decimal marker:font-mono marker:text-vaix-cyan' : 'list-disc marker:text-vaix-cyan'"
       >
         <li v-for="(item, itemIdx) in block.items" :key="itemIdx" class="pl-1 text-inkText-300">
-          <DocInline :tokens="item" />
+          <DocInline :tokens="item.tokens" />
+          <ul v-if="item.children.length > 0" class="mt-2 list-[circle] space-y-1.5 pl-5 marker:text-vaix-cyan/70">
+            <li v-for="(child, childIdx) in item.children" :key="childIdx" class="pl-1">
+              <DocInline :tokens="child" />
+            </li>
+          </ul>
         </li>
       </component>
 
