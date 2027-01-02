@@ -14,12 +14,18 @@ export interface DocHeading {
 
 export type CalloutVariant = 'note' | 'tip' | 'warning' | 'important';
 
+/** Élément de liste, avec ses éventuelles sous-puces (un seul niveau). */
+export interface DocListItem {
+  tokens: InlineToken[];
+  children: InlineToken[][];
+}
+
 export type DocBlock =
   | { type: 'heading'; level: 2 | 3; id: string; text: string }
   | { type: 'paragraph'; tokens: InlineToken[] }
   | { type: 'code'; lang: string; title?: string; code: string }
   | { type: 'callout'; variant: CalloutVariant; title?: string; tokens: InlineToken[] }
-  | { type: 'list'; ordered: boolean; items: InlineToken[][] }
+  | { type: 'list'; ordered: boolean; items: DocListItem[] }
   | { type: 'table'; headers: InlineToken[][]; rows: InlineToken[][][] }
   | { type: 'diagram'; name: 'ecosystem' }
   | { type: 'hr' };
@@ -114,6 +120,9 @@ function parseCodeFenceHeader(rawHeader: string): { lang: string; title?: string
   const lang = trimmed.split(/\s+/)[0] || 'text';
   return { lang, title };
 }
+
+/** Indentation, marqueur et texte d'un élément de liste. */
+const LIST_ITEM = /^(\s*)([-*]|\d+\.)\s+(.*)$/;
 
 function isBlockquoteLine(trimmed: string): boolean {
   return trimmed === '>' || trimmed.startsWith('> ');
@@ -236,31 +245,23 @@ export function parseDocMarkdown(markdown: string): ParsedDoc {
       continue;
     }
 
-    // Liste non ordonnée (- ou *)
-    if (/^[-*]\s+/.test(trimmed)) {
-      const items: InlineToken[][] = [];
-      while (i < lines.length && /^\s*[-*]\s+/.test(lines[i])) {
-        const itemText = lines[i].replace(/^\s*[-*]\s+/, '').trim();
-        const tokens = parseInlineTokens(itemText);
-        items.push(tokens);
+    // Liste à puces (- ou *) ou numérotée (1. 2. ...), avec sous-puces indentées
+    if (LIST_ITEM.test(line)) {
+      const ordered = /^\d/.test(trimmed);
+      const baseIndent = line.length - line.trimStart().length;
+      const items: DocListItem[] = [];
+      while (i < lines.length) {
+        const item = lines[i].match(LIST_ITEM);
+        if (!item) break;
+        const nested = item[1].length > baseIndent && items.length > 0;
+        if (!nested && /^\d/.test(item[2]) !== ordered) break;
+        const tokens = parseInlineTokens(item[3].trim());
+        if (nested) items[items.length - 1].children.push(tokens);
+        else items.push({ tokens, children: [] });
         plainParts.push(tokensToPlainText(tokens));
         i++;
       }
-      blocks.push({ type: 'list', ordered: false, items });
-      continue;
-    }
-
-    // Liste ordonnée (1. 2. ...)
-    if (/^\d+\.\s+/.test(trimmed)) {
-      const items: InlineToken[][] = [];
-      while (i < lines.length && /^\s*\d+\.\s+/.test(lines[i])) {
-        const itemText = lines[i].replace(/^\s*\d+\.\s+/, '').trim();
-        const tokens = parseInlineTokens(itemText);
-        items.push(tokens);
-        plainParts.push(tokensToPlainText(tokens));
-        i++;
-      }
-      blocks.push({ type: 'list', ordered: true, items });
+      blocks.push({ type: 'list', ordered, items });
       continue;
     }
 
