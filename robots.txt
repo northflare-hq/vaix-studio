@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://northflare.fr/vaix-studio/sitemap.xml
+Sitemap: https://vaix-studio.com/sitemap.xml

@@ -1,4 +1,4 @@
-import{p as W,d as Q,w as z,n as B,o as a,c as Y,T as Z,a as o,b as J,u as t,e,f as m,_ as v,g as ee,v as te,h as k,F as E,r as G,i as _,t as s,j as X,k as S,l as O,m as ne,q as U,s as V,x as K,y as se,z as ae,A as N,B as oe,D as re,C as ie}from"./index-C2Z5zJaq.js";const le=`> [!NOTE] Version documentée
+import{p as W,d as Q,w as z,n as B,o as a,c as Y,T as Z,a as o,b as J,u as t,e,f as m,_ as v,g as ee,v as te,h as k,F as E,r as G,i as _,t as s,j as X,k as S,l as O,m as ne,q as U,s as V,x as K,y as se,z as ae,A as N,B as oe,D as re,C as ie}from"./index-CkLvIxKL.js";const le=`> [!NOTE] Version documentée
 > **v0.26.0** (dernière release) — Dernière mise à jour : **2027-01-02**.
 
 ## En une phrase
