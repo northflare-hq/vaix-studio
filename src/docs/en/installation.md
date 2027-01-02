@@ -5,22 +5,26 @@
 
 ## Prerequisites
 
-- **Git**: recommended (diffs, undo, branches, PRs). The app guides you through enabling it if the project is not a Git repository; it never initializes a repository without your consent.
+- **Git**: recommended (diffs, undo, branches, PRs). The app guides you through enabling it if the project is not a Git repository; it never creates a repository without your consent.
 - **A model**: your choice of
-  - a **local LLM server** (llama.cpp `llama-server`, Ollama, LM Studio, vLLM… — automatic detection);
+  - a **local LLM server** (llama.cpp `llama-server`, Ollama, LM Studio, vLLM… — detected automatically);
   - and/or an **API key** from a cloud provider;
   - and/or your team's **AI credit pool**.
 
 ## First launch
 
-1. Open **Settings › LLM Providers**: configure the local server (address, model — actual context size is read from the server) and/or cloud API keys (validation and automatic model discovery).
-2. **New project**: pick a code folder.
-3. Choose an agent **preset** (or keep the default) and type a request in the chat.
+On a fresh installation (no project, discussion, cloud key, local server, GitHub or Trello account, or saved connection), a **setup assistant** opens. Each of its four steps can be skipped:
+1. **You**: language, theme and interface level. A link lets you join a team by invitation.
+2. **A model**: detection of local LLM servers (llama.cpp, LM Studio, vLLM, Ollama…) or a key from a cloud provider. One is enough.
+3. **A project**: choice of the code folder, Git status, optional GitHub connection.
+4. **Trust**: permission mode (*Approve changes* suggested), budget per conversation if a cloud key was added, summary.
+
+You can run it again from the `⌘K` / `Ctrl+K` palette or **Settings › About**. In an empty conversation, three **guided requests** pre-fill the input box: nothing is sent until you confirm.
 
 ## Updates
 
-Built-in updates: the app detects a new release, downloads it, and offers to restart (release notes in Markdown). Version and channel are visible in **Settings › General › Update** and **About**.
+Updates are built in: the app detects a new version, downloads it and offers to restart (release notes in Markdown). The version and channel are shown in **Settings › General › Updates** and **About**.
 
 ## Language
 
-Interface in **French** or **English** (default: system language). The **AI response language** can be configured separately (same as interface, French or English).
+The interface is available in **French** or **English** (default: the system language). The **language of the AI's answers** is set separately (same as the interface, French or English).

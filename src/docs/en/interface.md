@@ -1,34 +1,26 @@
 ## General layout
 
-- **The Menu** (left): projects (collapsible), conversations per project (auto-title, rename, delete), shared folders, **Join a project** tab.
-- **Project tab bar**: Chat, Integrations, Team…
-- **The Chat** (center): thread of exchanges with the agents.
-- **The Code** (right): resizable drawer (code, artifacts, Git review) that switches to a 50/50 split on wide screens.
+- **Menu** (left): projects (collapsible), conversations by project (automatic title, rename, delete), shared folders, **Join a project** tab.
+- **Project tab bar**: Discussion, Integrations, Team…
+- **Discussion** (center): the exchanges with the agents, at full width or in a compact column (Settings › Appearance & HUD).
+- **Code** (right): resizable drawer (code, artifacts, Git review, terminal, tested page) that switches to a 50/50 split on large screens. A button to the right of the tab bar shows or hides it.
 - **HUD**: telemetry and tracking column (see [HUD, Costs & Tracking](#/docs/usage/hud-costs)).
 
 ## Interface levels
 
-Three levels, switchable at any time (Settings or command palette):
-
-- **Simple** — the essentials, minimal settings.
+Three levels, which you can change at any time (Settings or palette):
+- **Simple** — the essentials, with fewer settings.
 - **Expert** — telemetry, agent details, advanced settings.
 - **Architect** — everything, including the per-agent context inspector.
 
-## Command palette <kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd>
+## Command palette
 
-Unified search: commands, conversations, projects, and **settings**.
-
-Examples of actions available from the palette:
-- new conversation, stop current turn, compact;
-- open code review, show/hide HUD;
-- switch theme, interface level, or language;
-- new Git branch, prepare a PR;
-- MCP servers, library, inspect context, audit log and replay.
+`⌘K` (macOS) or `Ctrl+K` (Windows) opens a single search: commands, conversations, projects and **settings**. Examples: new conversation, stop the current turn, compact, open the code review, show/hide the HUD, change the theme, level or language, new Git branch, prepare a PR, MCP servers, library, inspect the context, audit log and replay.
 
 ## Themes
 
 System, Dark, Light. Visual identity: "sunset" and "aurora" gradients.
 
-## Settings search
+## Search in Settings
 
-Search bar at the top of Settings (also accessible from <kbd>⌘K</kbd> / <kbd>Ctrl+K</kbd>).
+A search field at the top of Settings (also available from `⌘K`).

@@ -31,9 +31,3 @@ C'est lié à la signature actuelle de l'app ; ce sera réglé par la signature 
 - **Relais / >AIx-Sync** : serveur qui transporte les données chiffrées de l'équipe.
 - **Bail** : autorisation de licence signée, renouvelée périodiquement.
 - **MCP** : Model Context Protocol, standard pour exposer des outils aux modèles.
-
-## Historique des mises à jour de ce document
-
-| Date | Version app | Changement |
-| --- | --- | --- |
-| 2026-12-21 | 0.22.0 | Création du document (état complet du produit). |

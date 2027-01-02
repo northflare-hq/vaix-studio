@@ -13,9 +13,13 @@
 
 ## Premier lancement
 
-1. Ouvrir **Paramètres › Fournisseurs LLM** : configurer le serveur local (adresse, modèle — la taille de contexte réelle est lue sur le serveur) et/ou les clés cloud (validation et découverte automatique des modèles).
-2. **Nouveau projet** : choisir un dossier de code.
-3. Choisir un **preset** d'agents (ou garder celui par défaut) et écrire une demande dans la discussion.
+Sur une installation neuve (aucun projet, discussion, clé cloud, serveur local, compte GitHub ou Trello, ni connexion enregistrée), un **assistant de démarrage** s'ouvre. Ses quatre étapes sont toutes passables :
+1. **Vous** : langue, thème et niveau d'interface. Un lien permet de rejoindre une équipe sur invitation.
+2. **Un modèle** : détection des serveurs LLM locaux (llama.cpp, LM Studio, vLLM, Ollama…) ou clé d'un fournisseur cloud. Un seul suffit.
+3. **Un projet** : choix du dossier de code, état de Git, connexion GitHub facultative.
+4. **Confiance** : mode de permission (*Validation* proposé), budget par conversation si une clé cloud est ajoutée, récapitulatif.
+
+Il se relance depuis la palette `⌘K` / `Ctrl+K` ou **Paramètres › À propos**. Dans une conversation vide, trois **demandes guidées** pré-remplissent la zone de saisie : rien n'est envoyé sans votre validation.
 
 ## Mises à jour
 

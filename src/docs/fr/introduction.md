@@ -1,5 +1,5 @@
 > [!NOTE] Version documentée
-> **v0.22.0** (dernière release) — Dernière mise à jour : **2026-12-21**.
+> **v0.26.0** (dernière release) — Dernière mise à jour : **2027-01-02**.
 
 ## En une phrase
 
@@ -19,7 +19,7 @@
 
 | Thème | Pages |
 | --- | --- |
-| Architecture & Prise en main | [L'écosystème](#/docs/getting-started/ecosystem) · [Installation & premiers pas](#/docs/getting-started/installation) |
+| Architecture & Prise en main | [L'écosystème](#/docs/getting-started/ecosystem) · [Installation et premiers pas](#/docs/getting-started/installation) |
 | Interface & Agents | [L'interface & Palette ⌘K](#/docs/usage/interface) · [Travailler avec les agents](#/docs/usage/agents) |
 | Contrôle & Télémétrie | [HUD, coûts et suivi](#/docs/usage/hud-costs) · [Confiance et sécurité](#/docs/usage/trust-security) |
 | Projet & Équipe | [Projet, Git et intégrations](#/docs/project/git-integrations) · [Mode Équipe (BETA)](#/docs/team/team-mode) · [>AIx-Sync — le relais](#/docs/team/vaix-sync) |

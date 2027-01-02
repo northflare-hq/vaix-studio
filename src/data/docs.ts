@@ -46,7 +46,7 @@ export interface DocSection {
   pages: DocPage[];
 }
 
-export const DOCS_VERSION_LABEL = 'v0.22.0';
+export const DOCS_VERSION_LABEL = 'v0.26.0';
 
 function parseBilingual(frMd: string, enMd: string): Record<Locale, ParsedDoc> {
   return {
