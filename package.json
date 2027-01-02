@@ -5,10 +5,10 @@
     "@fontsource/space-grotesk": "^5.3.1",
     "@iconify-json/hugeicons": "^1.2.36",
     "@iconify-json/ri": "^1.2.10",
-    "@iconify/vue": "^5.0.5",
     "vue": "^3.5.13"
   },
   "devDependencies": {
+    "@types/node": "^22.20.8",
     "@vitejs/plugin-vue": "^5.2.1",
     "autoprefixer": "^10.4.20",
     "gh-pages": "^6.3.0",
@@ -21,7 +21,7 @@
   "name": "vaix-studio-site",
   "private": true,
   "scripts": {
-    "build": "vue-tsc --noEmit && vite build",
+    "build": "vue-tsc --noEmit && vite build && vite build --ssr src/entry-server.ts --outDir .ssr --emptyOutDir && node scripts/prerender.mjs",
     "dev": "vite",
     "preview": "vite preview"
   },

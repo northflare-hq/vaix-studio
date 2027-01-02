@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue';
 import { useI18n } from '../../composables/useLocale';
-import { useDocsRouter } from '../../composables/useDocsRouter';
+import { docHref, navigate } from '../../composables/useRoute';
 import { searchDocEntries, type DocSearchHit } from '../../data/docs';
 import Icon from '../Icon.vue';
 
@@ -14,7 +14,6 @@ const emit = defineEmits<{
 }>();
 
 const { t, locale } = useI18n();
-const { navigateToDoc } = useDocsRouter();
 
 const query = ref('');
 const activeIndex = ref(0);
@@ -49,7 +48,7 @@ function scrollActiveIntoView(): void {
 }
 
 function selectHit(hit: DocSearchHit): void {
-  navigateToDoc(hit.slug, hit.anchor);
+  navigate(docHref(hit.slug, hit.anchor));
   emit('close');
 }
 

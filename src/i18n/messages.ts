@@ -6,9 +6,9 @@ export type Messages = Record<string, string>;
 /** Dictionnaires UI du site vitrine (FR par défaut, EN complet). */
 export const messages: Record<Locale, Messages> = {
   fr: {
-    'meta.title': '>AIx STUDIO by Northflare — Pair-programming IA natif',
+    'meta.title': '>AIx STUDIO — Assistant de code IA local ou cloud, multi-agents',
     'meta.description':
-      '>AIx STUDIO — Assistant desktop de pair-programming IA avec moteur natif Rust multi-agents, LLM local et fournisseurs cloud. macOS & Windows.',
+      "Application de bureau pour coder avec l'IA : agents spécialisés, modèles locaux ou cloud au choix, modifications sous contrôle. Gratuit sur macOS et Windows.",
 
     'nav.features': 'Fonctionnalités',
     'nav.agents': 'Agents',
@@ -516,9 +516,9 @@ export const messages: Record<Locale, Messages> = {
     'a11y.uxPhase': 'Afficher la phase Réponse UX',
   },
   en: {
-    'meta.title': '>AIx STUDIO by Northflare — Native AI pair-programming',
+    'meta.title': '>AIx STUDIO — Local or cloud AI coding assistant, multi-agent',
     'meta.description':
-      '>AIx STUDIO — Native Rust multi-agent AI pair-programming desktop assistant with local LLM and cloud providers. macOS & Windows.',
+      'Desktop app for coding with AI: specialized agents, local or cloud models of your choice, edits under your control. Free on macOS and Windows.',
 
     'nav.features': 'Features',
     'nav.agents': 'Agents',

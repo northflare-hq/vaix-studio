@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from "vue";
+import { defineAsyncComponent, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "./composables/useLocale";
 import NavBar from "./components/NavBar.vue";
 import HeroSection from "./components/HeroSection.vue";
@@ -15,18 +15,20 @@ import StackSection from "./components/StackSection.vue";
 import DownloadSection from "./components/DownloadSection.vue";
 import FooterSection from "./components/FooterSection.vue";
 import BetaModal from "./components/BetaModal.vue";
-import DocsPage from "./components/docs/DocsPage.vue";
 import CheckoutModal from "./components/CheckoutModal.vue";
 import CheckoutReturn from "./components/CheckoutReturn.vue";
 import LegalPage from "./components/LegalPage.vue";
 import ContractRequestPage from "./components/ContractRequestPage.vue";
-import { useDocsRouter } from "./composables/useDocsRouter";
-import { useSitePage } from "./composables/useSitePage";
+import { useRoute } from "./composables/useRoute";
+import { applyMeta, pageMeta } from "./data/meta";
 
-const { isDocsView } = useDocsRouter();
-const { page } = useSitePage();
-const { t } = useI18n();
-const visible = ref(false);
+/** La documentation (textes FR et EN) ne se charge que sur ses pages. */
+const DocsPage = defineAsyncComponent(() => import("./components/docs/DocsPage.vue"));
+
+const { route } = useRoute();
+const { t, locale } = useI18n();
+/** Les fenêtres et le retour de paiement n'existent que dans le navigateur, pas dans le HTML publié. */
+const mounted = ref(false);
 let glowTicking = false;
 
 /**
@@ -44,8 +46,14 @@ function onScrollGlow(): void {
   });
 }
 
+/** Titre et description suivent la page ; ceux de la documentation sont posés par DocsPage. */
+watch([route, locale], () => {
+  document.documentElement.lang = locale.value;
+  if (route.value.view !== "docs") applyMeta(pageMeta(route.value, locale.value));
+});
+
 onMounted(() => {
-  requestAnimationFrame(() => (visible.value = true));
+  mounted.value = true;
   onScrollGlow();
   window.addEventListener("scroll", onScrollGlow, { passive: true });
   window.addEventListener("resize", onScrollGlow, { passive: true });
@@ -59,8 +67,7 @@ onUnmounted(() => {
 
 <template>
   <div
-    class="scroll-glow-bg relative min-h-screen w-full max-w-[100vw] overflow-x-clip bg-[#070b14] text-slate-200 antialiased selection:bg-cyan-400/30 transition-opacity duration-700"
-    :class="visible ? 'opacity-100' : 'opacity-0'"
+    class="scroll-glow-bg relative min-h-screen w-full max-w-[100vw] overflow-x-clip bg-[#070b14] text-slate-200 antialiased selection:bg-cyan-400/30"
   >
     <a
       href="#main-content"
@@ -76,10 +83,10 @@ onUnmounted(() => {
     <NavBar />
     <!-- mt-[72px] : réserve la hauteur du header fixe (72 px) dans le flux pour éviter tout chevauchement fixed/main -->
     <main id="main-content" tabindex="-1" class="relative mt-[72px] w-full max-w-full overflow-x-clip">
-      <CheckoutReturn v-if="!isDocsView && !page" />
-      <DocsPage v-if="isDocsView" />
-      <LegalPage v-else-if="page?.type === 'legal'" :slug="page.slug" />
-      <ContractRequestPage v-else-if="page?.type === 'contract'" :kind="page.kind" />
+      <CheckoutReturn v-if="mounted && route.view === 'home'" />
+      <DocsPage v-if="route.view === 'docs'" />
+      <LegalPage v-else-if="route.view === 'legal'" :slug="route.slug" />
+      <ContractRequestPage v-else-if="route.view === 'contract'" :kind="route.kind" />
       <template v-else>
         <HeroSection />
         <FeaturesSection />
@@ -95,7 +102,9 @@ onUnmounted(() => {
       </template>
     </main>
     <FooterSection />
-    <BetaModal />
-    <CheckoutModal />
+    <template v-if="mounted">
+      <BetaModal />
+      <CheckoutModal />
+    </template>
   </div>
 </template>

@@ -5,20 +5,27 @@
   <meta charset="UTF-8" />
   <link rel="icon" type="image/svg+xml" href="/assets/logo-vaix.svg" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description"
-    content=">AIx STUDIO — Assistant desktop de pair-programming IA avec moteur natif Rust multi-agents, LLM local et fournisseurs cloud. macOS & Windows." />
-  <meta property="og:title" content=">AIx STUDIO by Northflare — Pair-programming IA natif" />
-  <meta property="og:description"
-    content="Moteur Rust multi-agents, LLM local, 7 fournisseurs cloud, édition chirurgicale du code. Téléchargez l'application desktop." />
-  <meta property="og:image" content="/assets/logo-vaix-horizontal.svg" />
-  <title>&gt;AIx STUDIO by Northflare — Pair-programming IA natif</title>
+  <!--head-->
   <!-- Polices embarquées via @fontsource : aucune requête Google Fonts à l'exécution. -->
 
-  <script defer src="https://cloud.umami.is/script.js" data-website-id="a462ad9e-d316-4cc4-b91a-70f3dff4170a"></script>
+  <script>
+    // La page racine redirige vers /fr/ ou /en/ : rendre aux statistiques la provenance qu'elle a notée.
+    window.vaixBeforeSend = function (type, payload) {
+      try {
+        var referrer = sessionStorage.getItem('vaix-referrer');
+        if (referrer) {
+          sessionStorage.removeItem('vaix-referrer');
+          payload.referrer = referrer;
+        }
+      } catch (e) { /* sessionStorage indisponible */ }
+      return payload;
+    };
+  </script>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="a462ad9e-d316-4cc4-b91a-70f3dff4170a" data-domains="northflare.fr,vaix-studio.com" data-before-send="vaixBeforeSend"></script>
 </head>
 
 <body>
-  <div id="app"></div>
+  <div id="app"><!--app--></div>
   <script type="module" src="/src/main.ts"></script>
 </body>
 

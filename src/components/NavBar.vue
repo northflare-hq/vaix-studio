@@ -3,19 +3,17 @@ import { onMounted, onUnmounted, ref, watch } from 'vue';
 import Icon from './Icon.vue';
 import { useI18n } from '../composables/useLocale';
 import { useLatestRelease } from '../composables/useLatestRelease';
-import { useDocsRouter } from '../composables/useDocsRouter';
+import { docHref, homeHref, useRoute } from '../composables/useRoute';
 
-const { t, locale, setLocale } = useI18n();
+const { t, locale } = useI18n();
 const { primaryDownloadUrl, isDirectDownload } = useLatestRelease();
-const { isDocsView, navigateToDoc, navigateToHome } = useDocsRouter();
+const { isDocsView, otherLocaleHref } = useRoute();
 
 const scrolled = ref(false);
 const open = ref(false);
 
-/** True sous le breakpoint lg : le menu hamburger est rendu sous 1024 px. */
-const isMobile = ref(
-  typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches,
-);
+/** True sous le breakpoint lg ; l'affichage de la barre, lui, dépend du CSS seul (HTML publié). */
+const isMobile = ref(false);
 let mobileMq: MediaQueryList | null = null;
 
 /** Synchronise `isMobile` avec la media query (max-width: 1023px). */
@@ -27,18 +25,13 @@ const logoUrl = `${import.meta.env.BASE_URL}assets/logo-vaix-horizontal.svg`;
 
 /** 6 liens principaux dans la barre supérieure (les sous-sections restent accessibles via le footer). */
 const links = [
-  { href: '#fonctionnalites', labelKey: 'nav.features' },
-  { href: '#agents', labelKey: 'nav.agents' },
-  { href: '#integrations', labelKey: 'nav.integrations' },
-  { href: '#equipes', labelKey: 'nav.teamsShort' },
-  { href: '#sync', labelKey: 'nav.sync' },
-  { href: '#tarifs', labelKey: 'nav.pricing' },
+  { hash: '#fonctionnalites', labelKey: 'nav.features' },
+  { hash: '#agents', labelKey: 'nav.agents' },
+  { hash: '#integrations', labelKey: 'nav.integrations' },
+  { hash: '#equipes', labelKey: 'nav.teamsShort' },
+  { hash: '#sync', labelKey: 'nav.sync' },
+  { hash: '#tarifs', labelKey: 'nav.pricing' },
 ];
-
-/** Bascule la langue du site (FR ↔ EN). */
-function toggleLocale(): void {
-  setLocale(locale.value === 'fr' ? 'en' : 'fr');
-}
 
 /** Met à jour l'état « scrolled » du header selon la position de scroll. */
 function onScroll() {
@@ -88,24 +81,22 @@ onUnmounted(() => {
   >
     <nav :aria-label="t('a11y.mainNav')" class="container-vaix flex h-[72px] items-center justify-between gap-3">
       <a
-        href="#top"
+        :href="homeHref()"
         class="flex min-w-0 shrink-0 items-center gap-3"
         :aria-label="t('nav.backToTop')"
-        @click.prevent="navigateToHome('#top')"
       >
         <img :src="logoUrl" alt=">AIx STUDIO" class="h-6 w-auto max-w-[52vw] lg:h-7" />
       </a>
 
       <!-- Desktop (≥ 1024 px) : 6 liens principaux + Docs, switch de langue et CTA. -->
-      <template v-if="!isMobile">
+      <div class="hidden lg:contents">
         <div class="flex items-center justify-center gap-5 xl:gap-7">
           <a
             v-for="link in links"
-            :key="link.href"
-            :href="link.href"
-            v-spy="link.href"
+            :key="link.hash"
+            :href="homeHref(link.hash)"
+            v-spy="link.hash"
             class="group relative shrink-0 whitespace-nowrap text-[13.5px] font-medium text-slate-400 transition-colors hover:text-white"
-            @click="isDocsView ? ($event.preventDefault(), navigateToHome(link.href)) : undefined"
           >
             <span class="relative">
               {{ t(link.labelKey) }}
@@ -113,11 +104,10 @@ onUnmounted(() => {
             </span>
           </a>
           <a
-            href="#/docs/getting-started/introduction"
+            :href="docHref()"
             class="group relative shrink-0 whitespace-nowrap text-[13.5px] font-medium transition-colors"
             :class="isDocsView ? 'text-white' : 'text-slate-400 hover:text-white'"
             :aria-current="isDocsView ? 'page' : undefined"
-            @click.prevent="navigateToDoc('getting-started/introduction')"
           >
             <span class="relative">
               {{ t('nav.docs') }}
@@ -132,18 +122,18 @@ onUnmounted(() => {
 
         <div class="flex shrink-0 items-center gap-2.5">
           <!-- Switch de langue FR / EN -->
-          <button
-            type="button"
+          <a
+            :href="otherLocaleHref"
+            :hreflang="locale === 'fr' ? 'en' : 'fr'"
             class="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-2.5 py-2 font-mono text-xs font-bold text-slate-300 transition-colors hover:border-vaix-cyan/40 hover:text-white"
             :aria-label="t('nav.langSwitch')"
             :title="t('nav.langSwitch')"
-            @click="toggleLocale"
           >
             <Icon icon="ri-global-line" class="text-sm text-vaix-cyan" />
             <span :class="locale === 'fr' ? 'text-vaix-cyan' : 'text-slate-500'">FR</span>
             <span class="text-slate-600">/</span>
             <span :class="locale === 'en' ? 'text-vaix-cyan' : 'text-slate-500'">EN</span>
-          </button>
+          </a>
           <a
             :href="primaryDownloadUrl"
             :download="isDirectDownload ? '' : undefined"
@@ -153,13 +143,12 @@ onUnmounted(() => {
             {{ t('nav.downloadCta') }}
           </a>
         </div>
-      </template>
+      </div>
 
-      <!-- Mobile (< 1280 px) : seul le burger reste dans la barre ; la langue et le CTA « Télécharger » vivent dans le panneau. -->
+      <!-- Mobile (< 1024 px) : seul le burger reste dans la barre ; la langue et le CTA « Télécharger » vivent dans le panneau. -->
       <button
-        v-else
         type="button"
-        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 text-xl text-white transition-colors hover:bg-white/5"
+        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 text-xl text-white transition-colors hover:bg-white/5 lg:hidden"
         :aria-expanded="open"
         aria-controls="menu-mobile"
         :aria-label="open ? t('nav.closeMenu') : t('nav.openMenu')"
@@ -177,36 +166,36 @@ onUnmounted(() => {
     >
       <a
         v-for="link in links"
-        :key="link.href"
-        :href="link.href"
+        :key="link.hash"
+        :href="homeHref(link.hash)"
         class="flex items-center border-b border-white/[0.04] py-3.5 text-sm font-medium text-slate-300 transition-colors last:border-0 hover:text-white"
-        @click="closeMenu(); isDocsView ? ($event.preventDefault(), navigateToHome(link.href)) : undefined"
+        @click="closeMenu"
       >
         {{ t(link.labelKey) }}
       </a>
       <a
-        href="#/docs/getting-started/introduction"
+        :href="docHref()"
         class="flex items-center border-b border-white/[0.04] py-3.5 text-sm font-medium transition-colors hover:text-white"
         :class="isDocsView ? 'text-vaix-cyan' : 'text-slate-300'"
         :aria-current="isDocsView ? 'page' : undefined"
-        @click.prevent="closeMenu(); navigateToDoc('getting-started/introduction')"
+        @click="closeMenu"
       >
         {{ t('nav.docs') }}
       </a>
       <div class="mt-4 flex items-center border-t border-white/[0.06] pt-4">
         <!-- Switch de langue FR / EN, pleine largeur dans le menu burger -->
-        <button
-          type="button"
+        <a
+          :href="otherLocaleHref"
+          :hreflang="locale === 'fr' ? 'en' : 'fr'"
           class="flex w-full min-w-0 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2.5 font-mono text-xs font-bold text-slate-300 transition-colors hover:border-vaix-cyan/40 hover:text-white"
           :aria-label="t('nav.langSwitch')"
           :title="t('nav.langSwitch')"
-          @click="toggleLocale"
         >
           <Icon icon="ri-global-line" class="shrink-0 text-sm text-vaix-cyan" />
           <span :class="locale === 'fr' ? 'text-vaix-cyan' : 'text-slate-500'">FR</span>
           <span class="text-slate-600">/</span>
           <span :class="locale === 'en' ? 'text-vaix-cyan' : 'text-slate-500'">EN</span>
-        </button>
+        </a>
       </div>
       <a
         :href="primaryDownloadUrl"

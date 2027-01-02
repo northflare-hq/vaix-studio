@@ -1,27 +1,25 @@
 <script setup lang="ts">
 import { useI18n } from '../composables/useLocale';
-import { useDocsRouter } from '../composables/useDocsRouter';
 import { useBilling } from '../composables/useBilling';
-import { CONTRACT_HREFS, legalHref } from '../composables/useSitePage';
+import { contractHref, docHref, homeHref, legalHref } from '../composables/useRoute';
 import { legalSlugs } from '../data/legal';
 import NorthflareBadge from './NorthflareBadge.vue';
 
 const { t } = useI18n();
-const { isDocsView, navigateToDoc, navigateToHome } = useDocsRouter();
 const { canBuy } = useBilling();
 const year = new Date().getFullYear();
 const logoUrl = `${import.meta.env.BASE_URL}assets/logo-vaix-horizontal.svg`;
 
 const productLinks = [
-  { href: '#fonctionnalites', labelKey: 'nav.features', num: '01' },
-  { href: '#agents', labelKey: 'nav.agents', num: '02' },
-  { href: '#palette', labelKey: 'nav.palette', num: '03' },
-  { href: '#stack', labelKey: 'nav.stack', num: '04' },
-  { href: '#integrations', labelKey: 'nav.integrations', num: '05' },
-  { href: '#equipes', labelKey: 'nav.teams', num: '06' },
-  { href: '#sync', labelKey: 'nav.sync', num: '07' },
-  { href: '#tarifs', labelKey: 'nav.pricing', num: '08' },
-  { href: '#telecharger', labelKey: 'nav.download', num: '09' },
+  { hash: '#fonctionnalites', labelKey: 'nav.features', num: '01' },
+  { hash: '#agents', labelKey: 'nav.agents', num: '02' },
+  { hash: '#palette', labelKey: 'nav.palette', num: '03' },
+  { hash: '#stack', labelKey: 'nav.stack', num: '04' },
+  { hash: '#integrations', labelKey: 'nav.integrations', num: '05' },
+  { hash: '#equipes', labelKey: 'nav.teams', num: '06' },
+  { hash: '#sync', labelKey: 'nav.sync', num: '07' },
+  { hash: '#tarifs', labelKey: 'nav.pricing', num: '08' },
+  { hash: '#telecharger', labelKey: 'nav.download', num: '09' },
 ];
 
 const resourceLinks = [
@@ -45,9 +43,8 @@ const resourceLinks = [
         <a
           v-for="link in productLinks"
           :key="link.labelKey"
-          :href="link.href"
+          :href="homeHref(link.hash)"
           class="block py-1 text-sm text-inkText-400 transition-colors hover:text-white"
-          @click="isDocsView ? ($event.preventDefault(), navigateToHome(link.href)) : undefined"
         >
           {{ link.num }} {{ t(link.labelKey) }}
         </a>
@@ -55,9 +52,8 @@ const resourceLinks = [
       <nav :aria-label="t('footer.resources')">
         <p class="mb-3 text-xs font-bold uppercase tracking-widest text-slate-500">{{ t('footer.resources') }}</p>
         <a
-          href="#/docs/getting-started/introduction"
+          :href="docHref()"
           class="block py-1 text-sm text-inkText-400 transition-colors hover:text-white"
-          @click.prevent="navigateToDoc('getting-started/introduction')"
         >
           {{ t('footer.docs') }}
         </a>
@@ -86,8 +82,8 @@ const resourceLinks = [
     >
       <a v-for="slug in legalSlugs" :key="slug" :href="legalHref(slug)" class="hover:text-white">{{ t(`legal.${slug}`) }}</a>
       <template v-if="canBuy">
-        <a :href="CONTRACT_HREFS.cancel" class="hover:text-white">{{ t('contract.cancel.link') }}</a>
-        <a :href="CONTRACT_HREFS.withdraw" class="hover:text-white">{{ t('contract.withdraw.link') }}</a>
+        <a :href="contractHref('cancel')" class="hover:text-white">{{ t('contract.cancel.link') }}</a>
+        <a :href="contractHref('withdraw')" class="hover:text-white">{{ t('contract.withdraw.link') }}</a>
       </template>
     </nav>
   </footer>

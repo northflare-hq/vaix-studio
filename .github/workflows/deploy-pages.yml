@@ -28,7 +28,7 @@ jobs:
       - name: Installer les dépendances
         run: npm ci
 
-      - name: Build de production (base relative ./)
+      - name: Build de production (pages HTML par adresse et par langue)
         run: npm run build
 
       - name: Vérifier que dist ne référence jamais /src/main.ts
