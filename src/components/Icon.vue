@@ -1,21 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import { Icon, addCollection, addIcon } from '@iconify/vue';
-import riIcons from '@iconify-json/ri/icons.json';
-import hugeIcons from '@iconify-json/hugeicons/icons.json';
-
-/**
- * Enregistre les collections Iconify localement (bundle hors-ligne) :
- * aucune requête vers l'API Iconify à l'exécution, les icônes sont embarquées
- * dans le bundle Vite (dev + build GitHub Pages via `npm ci`).
- */
-addCollection(riIcons);
-addCollection(hugeIcons);
+import siteIcons from 'virtual:site-icons';
 
 /**
  * Icônes de marques absentes des collections ri/hugeicons (Jira, Linear) :
- * enregistrées individuellement via addIcon avec les SVG officiels simple-icons
- * (24×24), embarquées hors-ligne comme le reste du bundle.
+ * SVG officiels simple-icons, embarqués hors-ligne comme le reste du bundle.
  */
 const brandIcons: Record<string, { body: string; width: number; height: number }> = {
   jira: {
@@ -35,39 +24,33 @@ const brandIcons: Record<string, { body: string; width: number; height: number }
   },
 };
 
-for (const [name, data] of Object.entries(brandIcons)) {
-  addIcon(`simple-icons:${name}`, data);
-}
-
-/** Collections embarquées, indexées par préfixe Iconify. */
-const collections: Record<string, { icons: Record<string, unknown> }> = {
-  ri: riIcons,
-  hugeicons: hugeIcons,
-  'simple-icons': { icons: brandIcons },
-};
-
 const props = defineProps<{
-  /** Nom d'icône au format 'ri-xxx', 'ri:xxx', 'hugeicons:xxx', etc. */
+  /** Nom d'icône : collection (ri par défaut ou hugeicons), puis nom, en toutes lettres. */
   icon: string;
 }>();
 
-/** Normalise 'ri-xxx' / 'ri:xxx' vers 'prefix:name' attendu par Iconify (préfixe par défaut : ri). */
+/** Normalise le nom vers la forme « collection:nom » (ri par défaut). */
 const normalized = computed(() => {
   const name = props.icon.trim();
   if (name.includes(':')) return name;
   return `ri:${name.replace(/^ri-/, '')}`;
 });
 
-/** Indique si l'icône normalisée existe dans la collection embarquée correspondante (fallback discret sinon). */
-const exists = computed(() => {
-  const [prefix, name] = normalized.value.split(':');
-  const collection = collections[prefix];
-  if (!collection || !name) return false;
-  return Object.prototype.hasOwnProperty.call(collection.icons, name);
+/** Icône embarquée, ou undefined (repli discret). */
+const data = computed(() => {
+  const name = normalized.value;
+  return name.startsWith('simple-icons:') ? brandIcons[name.slice('simple-icons:'.length)] : siteIcons[name];
 });
 </script>
 
 <template>
-  <Icon v-if="exists" :icon="normalized" aria-hidden="true" class="inline-block h-[1em] w-[1em] shrink-0 align-[-0.125em]" />
+  <svg
+    v-if="data"
+    xmlns="http://www.w3.org/2000/svg"
+    :viewBox="`0 0 ${data.width} ${data.height}`"
+    aria-hidden="true"
+    class="inline-block h-[1em] w-[1em] shrink-0 align-[-0.125em]"
+    v-html="data.body"
+  ></svg>
   <span v-else aria-hidden="true" class="inline-block h-[1em] w-[1em] rounded-full bg-current opacity-30"></span>
 </template>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useI18n } from '../../composables/useLocale';
-import { useDocsRouter } from '../../composables/useDocsRouter';
+import { DEFAULT_DOC_SLUG, docHref, homeHref, useRoute } from '../../composables/useRoute';
 import {
   DOCS_VERSION_LABEL,
   docSections,
@@ -10,22 +10,25 @@ import {
   getSectionForPage,
 } from '../../data/docs';
 import Icon from '../Icon.vue';
+import { applyMeta, docMeta } from '../../data/meta';
 import DocContent from './DocContent.vue';
 import DocsSearchPalette from './DocsSearchPalette.vue';
 
 const { t, locale } = useI18n();
-const { currentDocSlug, navigateToDoc, navigateToHome } = useDocsRouter();
+const { route } = useRoute();
 
 const paletteOpen = ref(false);
 const mobileSidebarOpen = ref(false);
 const mobileTocOpen = ref(false);
 const activeHeadingId = ref<string>('');
 
-const isMac =
-  typeof navigator !== 'undefined' && /mac/i.test(navigator.platform || navigator.userAgent);
-const shortcutLabel = isMac ? '⌘K' : 'Ctrl K';
+const shortcutLabel = ref('Ctrl K');
+/** La recherche n'existe que dans le navigateur, pas dans le HTML publié. */
+const mounted = ref(false);
 
-const currentPage = computed(() => getDocBySlug(currentDocSlug.value));
+const currentPage = computed(() => 
+  getDocBySlug(route.value.view === 'docs' ? route.value.slug : DEFAULT_DOC_SLUG),
+);
 const currentSection = computed(() => getSectionForPage(currentPage.value));
 const currentParsed = computed(() => currentPage.value.parsed[locale.value]);
 const adjacent = computed(() => getAdjacentDocs(currentPage.value.slug));
@@ -63,21 +66,20 @@ function setupHeadingObserver(): void {
   }
 }
 
-function selectPage(slug: string): void {
+function closeMobilePanels(): void {
   mobileSidebarOpen.value = false;
   mobileTocOpen.value = false;
-  navigateToDoc(slug);
 }
 
 function selectHeading(id: string): void {
   mobileTocOpen.value = false;
   activeHeadingId.value = id;
-  navigateToDoc(currentPage.value.slug, id);
 }
 
 watch(
   [() => currentPage.value.slug, locale],
   () => {
+    applyMeta(docMeta(currentPage.value, locale.value));
     void nextTick(() => {
       setupHeadingObserver();
     });
@@ -98,6 +100,9 @@ function openPalette(): void {
 }
 
 onMounted(() => {
+  mounted.value = true;
+  if (/mac/i.test(navigator.platform || navigator.userAgent)) shortcutLabel.value = '⌘K';
+  applyMeta(docMeta(currentPage.value, locale.value));
   window.addEventListener('keydown', onGlobalKeydown);
   void nextTick(() => {
     setupHeadingObserver();
@@ -157,13 +162,13 @@ onUnmounted(() => {
         <ul class="space-y-1.5">
           <li v-for="h in headings" :key="h.id">
             <a
-              :href="`#/docs/${currentPage.slug}#${h.id}`"
+              :href="`#${h.id}`"
               class="block rounded-lg py-1 text-xs transition-colors"
               :class="[
                 h.level === 3 ? 'pl-4' : 'pl-1',
                 activeHeadingId === h.id ? 'font-semibold text-vaix-cyan' : 'text-slate-400 hover:text-white',
               ]"
-              @click.prevent="selectHeading(h.id)"
+              @click="selectHeading(h.id)"
             >
               {{ h.text }}
             </a>
@@ -208,14 +213,14 @@ onUnmounted(() => {
             <ul class="space-y-1">
               <li v-for="page in section.pages" :key="page.slug">
                 <a
-                  :href="`#/docs/${page.slug}`"
+                  :href="docHref(page.slug)"
                   class="flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-[13px] transition-all"
                   :class="
                     page.slug === currentPage.slug
                       ? 'border-vaix-cyan/30 bg-gradient-to-r from-vaix-cyan/15 to-vaix-blue/10 font-semibold text-white'
                       : 'border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-slate-100'
                   "
-                  @click.prevent="selectPage(page.slug)"
+                  @click="closeMobilePanels"
                 >
                   <span class="flex min-w-0 items-center gap-2">
                     <Icon :icon="page.icon" class="shrink-0 text-sm" :class="page.slug === currentPage.slug ? 'text-vaix-cyan' : 'text-slate-500'" />
@@ -239,9 +244,9 @@ onUnmounted(() => {
 
         <div class="mt-8 border-t border-white/[0.07] pt-4">
           <a
-            href="#top"
+            :href="homeHref()"
             class="inline-flex items-center gap-2 text-xs font-medium text-slate-400 transition-colors hover:text-vaix-cyan"
-            @click.prevent="mobileSidebarOpen = false; navigateToHome('#top')"
+            @click="closeMobilePanels"
           >
             <Icon icon="ri-arrow-left-line" class="text-sm" />
             <span>{{ t('docs.backHome') }}</span>
@@ -283,14 +288,14 @@ onUnmounted(() => {
             <ul class="space-y-1">
               <li v-for="page in section.pages" :key="page.slug">
                 <a
-                  :href="`#/docs/${page.slug}`"
+                  :href="docHref(page.slug)"
                   class="flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-[13px] transition-all"
                   :class="
                     page.slug === currentPage.slug
                       ? 'border-vaix-cyan/30 bg-gradient-to-r from-vaix-cyan/15 to-vaix-blue/10 font-semibold text-white shadow-[0_0_20px_rgba(110,231,255,0.08)]'
                       : 'border-transparent text-slate-400 hover:bg-white/[0.04] hover:text-slate-100'
                   "
-                  @click.prevent="selectPage(page.slug)"
+                  @click="closeMobilePanels"
                 >
                   <span class="flex min-w-0 items-center gap-2">
                     <Icon :icon="page.icon" class="shrink-0 text-sm" :class="page.slug === currentPage.slug ? 'text-vaix-cyan' : 'text-slate-500'" />
@@ -314,9 +319,8 @@ onUnmounted(() => {
 
         <div class="mt-8 border-t border-white/[0.07] pt-4">
           <a
-            href="#top"
+            :href="homeHref()"
             class="inline-flex items-center gap-2 px-2 text-xs font-medium text-slate-400 transition-colors hover:text-vaix-cyan"
-            @click.prevent="navigateToHome('#top')"
           >
             <Icon icon="ri-arrow-left-line" class="text-sm" />
             <span>{{ t('docs.backHome') }}</span>
@@ -330,9 +334,9 @@ onUnmounted(() => {
           <!-- Fil d'Ariane -->
           <nav aria-label="Breadcrumb" class="mb-5 flex flex-wrap items-center gap-2 text-xs text-slate-400">
             <a
-              href="#/docs/getting-started/introduction"
+              :href="docHref()"
               class="transition-colors hover:text-vaix-cyan"
-              @click.prevent="selectPage('getting-started/introduction')"
+              @click="closeMobilePanels"
             >
               {{ t('docs.title') }}
             </a>
@@ -367,9 +371,9 @@ onUnmounted(() => {
           >
             <a
               v-if="adjacent.prev"
-              :href="`#/docs/${adjacent.prev.slug}`"
+              :href="docHref(adjacent.prev.slug)"
               class="group flex flex-col items-start rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 transition-all hover:border-vaix-cyan/35 hover:bg-white/[0.04]"
-              @click.prevent="selectPage(adjacent.prev.slug)"
+              @click="closeMobilePanels"
             >
               <span class="flex items-center gap-1.5 text-xs font-medium text-slate-400 group-hover:text-vaix-cyan">
                 <Icon icon="ri-arrow-left-line" />
@@ -383,9 +387,9 @@ onUnmounted(() => {
 
             <a
               v-if="adjacent.next"
-              :href="`#/docs/${adjacent.next.slug}`"
+              :href="docHref(adjacent.next.slug)"
               class="group flex flex-col items-end rounded-2xl border border-white/[0.08] bg-white/[0.02] p-4 text-right transition-all hover:border-vaix-cyan/35 hover:bg-white/[0.04]"
-              @click.prevent="selectPage(adjacent.next.slug)"
+              @click="closeMobilePanels"
             >
               <span class="flex items-center gap-1.5 text-xs font-medium text-slate-400 group-hover:text-vaix-cyan">
                 <span>{{ t('docs.next') }}</span>
@@ -408,7 +412,7 @@ onUnmounted(() => {
           <ul class="space-y-1.5 border-l border-white/[0.08]">
             <li v-for="h in headings" :key="h.id">
               <a
-                :href="`#/docs/${currentPage.slug}#${h.id}`"
+                :href="`#${h.id}`"
                 class="-ml-px block border-l-2 py-1 text-[13px] leading-snug transition-colors"
                 :class="[
                   h.level === 3 ? 'pl-6' : 'pl-3.5',
@@ -416,7 +420,7 @@ onUnmounted(() => {
                     ? 'border-vaix-cyan font-medium text-vaix-cyan'
                     : 'border-transparent text-slate-400 hover:border-slate-500 hover:text-slate-200',
                 ]"
-                @click.prevent="selectHeading(h.id)"
+                @click="selectHeading(h.id)"
               >
                 {{ h.text }}
               </a>
@@ -426,6 +430,6 @@ onUnmounted(() => {
       </aside>
     </div>
 
-    <DocsSearchPalette :open="paletteOpen" @close="paletteOpen = false" />
+    <DocsSearchPalette v-if="mounted" :open="paletteOpen" @close="paletteOpen = false" />
   </div>
 </template>

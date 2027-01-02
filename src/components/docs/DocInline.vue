@@ -1,22 +1,17 @@
 <script setup lang="ts">
 import type { InlineToken } from '../../utils/docMarkdown';
-import { navigateToDoc } from '../../composables/useDocsRouter';
+import { docHref } from '../../composables/useRoute';
 import Icon from '../Icon.vue';
 
 defineProps<{
   tokens: InlineToken[];
 }>();
 
-function handleLinkClick(event: MouseEvent, href: string, external: boolean): void {
-  if (external) return;
-  if (href.startsWith('#/docs/')) {
-    event.preventDefault();
-    const rest = href.slice('#/docs/'.length);
-    const hashIdx = rest.indexOf('#');
-    const slug = hashIdx === -1 ? rest : rest.slice(0, hashIdx);
-    const anchor = hashIdx === -1 ? undefined : rest.slice(hashIdx + 1);
-    navigateToDoc(slug, anchor);
-  }
+/** Les textes citent les pages sous la forme `#/docs/<slug>#<ancre>` : en faire de vraies adresses. */
+function linkHref(href: string): string {
+  if (!href.startsWith('#/docs/')) return href;
+  const [slug, anchor] = href.slice('#/docs/'.length).split('#');
+  return docHref(slug, anchor);
 }
 </script>
 
@@ -35,11 +30,10 @@ function handleLinkClick(event: MouseEvent, href: string, external: boolean): vo
     <em v-else-if="token.type === 'italic'" class="italic text-slate-200">{{ token.text }}</em>
     <a
       v-else-if="token.type === 'link'"
-      :href="token.href"
+      :href="linkHref(token.href)"
       :target="token.external ? '_blank' : undefined"
       :rel="token.external ? 'noopener noreferrer' : undefined"
       class="inline-flex items-center gap-1 font-medium text-vaix-cyan underline decoration-vaix-cyan/30 underline-offset-4 transition-colors hover:text-white hover:decoration-vaix-cyan"
-      @click="handleLinkClick($event, token.href, token.external)"
     >
       <span>{{ token.text }}</span>
       <Icon v-if="token.external" icon="ri-external-link-line" class="text-xs opacity-75" />

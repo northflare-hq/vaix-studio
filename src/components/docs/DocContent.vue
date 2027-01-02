@@ -2,7 +2,6 @@
 import { onUnmounted, ref } from 'vue';
 import type { CalloutVariant, DocBlock } from '../../utils/docMarkdown';
 import { useI18n } from '../../composables/useLocale';
-import { useDocsRouter } from '../../composables/useDocsRouter';
 import Icon from '../Icon.vue';
 import DocInline from './DocInline.vue';
 import DocEcosystemDiagram from './DocEcosystemDiagram.vue';
@@ -14,7 +13,6 @@ defineProps<{
 }>();
 
 const { t } = useI18n();
-const { currentDocSlug, navigateToDoc } = useDocsRouter();
 
 const copiedBlockIdx = ref<number | null>(null);
 let copyTimer: ReturnType<typeof setTimeout> | null = null;
@@ -33,8 +31,8 @@ async function copyCode(idx: number, code: string): Promise<void> {
 }
 
 function selectAnchor(id: string): void {
-  navigateToDoc(currentDocSlug.value, id);
-  if (typeof window !== 'undefined' && navigator.clipboard) {
+  window.location.hash = id;
+  if (navigator.clipboard) {
     navigator.clipboard.writeText(window.location.href).catch(() => {});
   }
 }

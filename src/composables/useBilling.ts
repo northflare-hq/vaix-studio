@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { hasLegalDoc } from '../data/legal';
 
 /** `VITE_RELAY_URL` : relais local, en développement seulement. */
@@ -204,7 +204,9 @@ function closeCheckout(): void {
 }
 
 export function useBilling() {
-  loading ??= loadStatus();
+  onMounted(() => {
+    loading ??= loadStatus();
+  });
   return {
     canBuy,
     isTestMode,

@@ -1,4 +1,5 @@
-import { computed, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import { homeHref } from './useRoute';
 
 export type DetectedOs = 'mac' | 'win' | 'other';
 
@@ -23,17 +24,16 @@ interface GitHubRelease {
 const LATEST_API_URL = 'https://api.github.com/repos/northflare-hq/vaix-studio/releases/latest';
 const RELEASES_PAGE_URL = 'https://github.com/northflare-hq/vaix-studio/releases/latest';
 
-const FALLBACK_VERSION = 'v0.25.0';
+const FALLBACK_VERSION = 'v0.26.0';
 const FALLBACK_MAC_URL =
-  'https://github.com/northflare-hq/vaix-studio/releases/download/v0.25.0/vAIx.STUDIO_0.25.0_universal.dmg';
+  'https://github.com/northflare-hq/vaix-studio/releases/download/v0.26.0/vAIx.STUDIO_0.26.0_universal.dmg';
 const FALLBACK_WIN_URL =
-  'https://github.com/northflare-hq/vaix-studio/releases/download/v0.25.0/vAIx.STUDIO_0.25.0_x64-setup.exe';
+  'https://github.com/northflare-hq/vaix-studio/releases/download/v0.26.0/vAIx.STUDIO_0.26.0_x64-setup.exe';
 const FALLBACK_WIN_MSI_URL =
-  'https://github.com/northflare-hq/vaix-studio/releases/download/v0.25.0/vAIx.STUDIO_0.25.0_x64_en-US.msi';
+  'https://github.com/northflare-hq/vaix-studio/releases/download/v0.26.0/vAIx.STUDIO_0.26.0_x64_en-US.msi';
 
 /** Détecte le système d'exploitation du visiteur (macOS, Windows ou autre). */
 function detectOs(): DetectedOs {
-  if (typeof navigator === 'undefined') return 'other';
   const nav = navigator as NavigatorWithUAData;
   const platform = (nav.userAgentData?.platform || nav.platform || '').toLowerCase();
   const ua = (nav.userAgent || '').toLowerCase();
@@ -47,7 +47,7 @@ function detectOs(): DetectedOs {
 }
 
 const version = ref<string>(FALLBACK_VERSION);
-const detectedOs = ref<DetectedOs>(detectOs());
+const detectedOs = ref<DetectedOs>('other');
 const macUrl = ref<string>(FALLBACK_MAC_URL);
 const winUrl = ref<string>(FALLBACK_WIN_URL);
 const winMsiUrl = ref<string>(FALLBACK_WIN_MSI_URL);
@@ -55,7 +55,7 @@ let fetchStarted = false;
 
 /** Récupère les URLs directes des binaires de la dernière release GitHub (une seule fois). */
 async function loadLatestRelease(): Promise<void> {
-  if (fetchStarted || typeof fetch === 'undefined') return;
+  if (fetchStarted) return;
   fetchStarted = true;
   try {
     const res = await fetch(LATEST_API_URL, {
@@ -79,14 +79,14 @@ async function loadLatestRelease(): Promise<void> {
     const msi = assets.find((a) => a.name.endsWith('.msi') && !a.name.endsWith('.sig'));
     if (msi?.browser_download_url) winMsiUrl.value = msi.browser_download_url;
   } catch {
-    /* Hors-ligne ou rate-limit GitHub : conserve les URLs de fallback v0.25.0. */
+    /* Hors-ligne ou rate-limit GitHub : conserve les URLs de fallback v0.26.0. */
   }
 }
 
 const primaryDownloadUrl = computed(() => {
   if (detectedOs.value === 'mac') return macUrl.value;
   if (detectedOs.value === 'win') return winUrl.value;
-  return '#telecharger';
+  return homeHref('#telecharger');
 });
 
 const isDirectDownload = computed(() => detectedOs.value !== 'other');
@@ -96,7 +96,11 @@ const isDirectDownload = computed(() => detectedOs.value !== 'other');
  * de téléchargement direct (.dmg / -setup.exe / .msi).
  */
 export function useLatestRelease() {
-  void loadLatestRelease();
+  // Après le montage : le HTML publié est le même pour tous les systèmes.
+  onMounted(() => {
+    detectedOs.value = detectOs();
+    void loadLatestRelease();
+  });
   return {
     version,
     detectedOs,

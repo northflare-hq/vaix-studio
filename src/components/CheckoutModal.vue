@@ -5,7 +5,7 @@ import { setupFocusTrap } from '../composables/useBetaModal';
 import { useI18n } from '../composables/useLocale';
 import { useSite } from '../composables/useSite';
 import { hasLegalDoc } from '../data/legal';
-import { legalHref } from '../composables/useSitePage';
+import { legalHref } from '../composables/useRoute';
 import Icon from './Icon.vue';
 
 /** Dernière étape avant la page de paiement Stripe : durée, utilisateurs, e-mail de livraison. */

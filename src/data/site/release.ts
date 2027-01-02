@@ -1,7 +1,7 @@
 import type { Locale } from '../../composables/useLocale';
 import type { DownloadItem, KeyMetric } from './types';
 
-const RELEASE_VERSION = '0.25.0';
+const RELEASE_VERSION = '0.26.0';
 const RELEASE_TAG = `v${RELEASE_VERSION}`;
 const RELEASE_BASE_URL = `https://github.com/northflare-hq/vaix-studio/releases/download/${RELEASE_TAG}`;
 

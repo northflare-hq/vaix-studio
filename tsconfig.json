@@ -19,7 +19,8 @@
     "strict": true,
     "target": "ES2020",
     "types": [
-      "vite/client"
+      "vite/client",
+      "node"
     ],
     "useDefineForClassFields": true
   },
@@ -27,6 +28,7 @@
     "src/**/*.ts",
     "src/**/*.d.ts",
     "src/**/*.vue",
-    "vite.config.ts"
+    "vite.config.ts",
+    "site.config.ts"
   ]
 }
